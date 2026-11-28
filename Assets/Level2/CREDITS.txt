@@ -1,0 +1,7 @@
+LEVEL 2 CREDITS
+Every imported asset: name | author | link | licence. Add yours the same day you import it.
+
+--- Animations (Sohaila) ---
+Throw (vampire throw)    | Mixamo (Adobe) | https://www.mixamo.com | free Mixamo licence | Assets/Vampire/Vampire Animations/Vampire Throw.fbx
+Rifle Run (officer burst-in) | Mixamo (Adobe) | https://www.mixamo.com | free Mixamo licence | Assets/PoliceObjects/police1/source/Rifle Run.fbx
+Pistol Idle (officer ready stance) | Mixamo (Adobe) | https://www.mixamo.com | free Mixamo licence | Assets/PoliceObjects/police1/source/Pistol Idle.fbx
