@@ -58,6 +58,30 @@ public class VampireWakeUp : MonoBehaviour
     bool drinkRequested;
     bool wakeRequested;
     Coroutine routine;
+    bool holdSleepPose;   // from the very first frame until Play(): he is already lying down (no idle, no blend)
+
+    void Awake()
+    {
+        if (!playOnStart) return;
+        if (vampire == null) vampire = FindFirstObjectByType<VampireController>();
+        if (vampire == null) return;
+        animator = vampire.GetComponent<Animator>();
+        holdSleepPose = true;
+        PoseAsleep();
+    }
+
+    void LateUpdate()
+    {
+        // the level's start-up (checkpoint, placement) must not pull him out of the pose before WakeRoutine takes over
+        if (holdSleepPose) PoseAsleep();
+    }
+
+    void PoseAsleep()
+    {
+        if (vampire == null || animator == null) return;
+        vampire.transform.rotation = Quaternion.Euler(0f, lieYaw, 0f);
+        if (!InState(SleepingState)) animator.Play(SleepingState, 0, 0f);
+    }
 
     IEnumerator Start()
     {
@@ -74,6 +98,7 @@ public class VampireWakeUp : MonoBehaviour
     public void Play()
     {
         if (IsWaking || vampire == null || animator == null) return;
+        holdSleepPose = false;
         routine = StartCoroutine(WakeRoutine());
     }
 
@@ -86,6 +111,7 @@ public class VampireWakeUp : MonoBehaviour
     /// <summary>Gives him his controls back at once (debug, or a checkpoint that skips the intro).</summary>
     public void SkipToAwake()
     {
+        holdSleepPose = false;
         if (routine != null) StopCoroutine(routine);
         routine = null;
         if (IsWaking) vampire.EndAbility();
@@ -109,7 +135,7 @@ public class VampireWakeUp : MonoBehaviour
         ClearStrayTriggers();     // a Jump queued in the first frames would drag him out of the pose
 
         // asleep, lying down (looping) until he wakes
-        animator.CrossFadeInFixedTime(SleepingState, 0.1f, 0);
+        if (!InState(SleepingState)) animator.Play(SleepingState, 0, 0f);   // no blend: he is lying from the first frame
         onSleeping.Invoke();
         float sleepUntil = sleepSeconds >= 0f ? Time.time + sleepSeconds : float.PositiveInfinity;
         while (!wakeRequested && !drinkRequested && Time.time < sleepUntil)

@@ -5,3 +5,7 @@ Every imported asset: name | author | link | licence. Add yours the same day you
 Throw (vampire throw)    | Mixamo (Adobe) | https://www.mixamo.com | free Mixamo licence | Assets/Vampire/Vampire Animations/Vampire Throw.fbx
 Rifle Run (officer burst-in) | Mixamo (Adobe) | https://www.mixamo.com | free Mixamo licence | Assets/PoliceObjects/police1/source/Rifle Run.fbx
 Pistol Idle (officer ready stance) | Mixamo (Adobe) | https://www.mixamo.com | free Mixamo licence | Assets/PoliceObjects/police1/source/Pistol Idle.fbx
+
+--- Armoured Officer / boss (Sohaila) ---
+Armoured Officer model (Soldier body + head, textures) | source: TO FILL IN (author, link, licence) | Assets/Armoured Officer/
+Boss animations: Pistol Idle, Walking, Firing Rifle, Moving Firing Rifle, Reload, Bash, Hit Reaction, Death From Right | Mixamo (Adobe) | https://www.mixamo.com | free Mixamo licence | Assets/Armoured Officer/
