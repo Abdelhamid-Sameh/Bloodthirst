@@ -28,13 +28,22 @@ public class BloodLeapAbility : ThrallAbility
     protected override Color PoolGlow => new Color(0.85f, 0.08f, 0.10f);
     protected override Color DustColor => new Color(0.35f, 0.02f, 0.04f, 0.85f);
     protected override bool TargetsOfficers => false;
+    protected override bool CanTargetOfficer(PoliceAI officer) => officer != null && officer.bloodLeapTarget;   // e.g. the watch officer outside the cell
     protected override bool AtCapacity => false;
     protected override string CountLabel => "";
     protected override Sprite MakeIcon() => MakeLeapIcon(128);
 
     protected override IEnumerator BiteOnArrival(Transform target)
     {
-        HumanAI human = target != null ? target.GetComponent<HumanAI>() : null;
+        if (target == null) yield break;
+        PoliceAI officer = target.GetComponent<PoliceAI>();
+        if (officer != null)
+        {
+            // a flagged officer (the watch officer): the leap ends in a killing bite, like a human
+            if (officer.CanBeHit) yield return Controller.BiteOfficer(officer);
+            yield break;
+        }
+        HumanAI human = target.GetComponent<HumanAI>();
         if (human == null || !human.CanBeBitten) yield break;   // he died or was taken meanwhile: the leap still lands
         yield return Controller.BiteHuman(human);
     }

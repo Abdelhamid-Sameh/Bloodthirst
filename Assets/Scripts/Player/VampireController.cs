@@ -438,6 +438,8 @@ public class VampireController : MonoBehaviour
 
     /// <summary>Bites this human at once, wherever he stands (Blood Leap, after landing next to him). Feeds like a normal bite.</summary>
     public Coroutine BiteHuman(HumanAI human) => StartCoroutine(BiteRoutine(new BiteTarget(human)));
+    /// <summary>Bites this officer at once, wherever he stands, however healthy he is (Blood Leap onto Level 2's watch officer).</summary>
+    public Coroutine BiteOfficer(PoliceAI officer) => StartCoroutine(BiteRoutine(new BiteTarget(officer)));
 
 /// <summary>True while an officer is within bite reach but still too healthy to bite (he must be worn down first). The HUD shows a hint.</summary>
     public bool StrongOfficerInReach { get; private set; }

@@ -29,6 +29,10 @@ public class PoliceAI : MonoBehaviour
     public float movementThreshold = 0.3f;
     [Tooltip("Seconds the officer keeps fighting after the vampire stops moving. 0 = never stands down.")]
     public float standDownTime = 0f;
+    [Tooltip("Optional. While the vampire is inside this volume (Level 2: locked in his cell behind the bars) the officer watches but never reacts or shoots. Empty = always reacts.")]
+    public Collider holdFireWhileVampireInside;
+    [Tooltip("Blood Leap may pick this officer as its target (normally it reaches humans only). Level 2: the watch officer outside cell 1.")]
+    public bool bloodLeapTarget;
 
     [Header("Movement")]
     public float moveSpeed = 3.5f;
@@ -126,6 +130,8 @@ public class PoliceAI : MonoBehaviour
     /// <summary>False once the officer is dead.</summary>
     public bool IsAlive => currentState != State.Dead;
     public bool IsEngaged => engaged;
+    /// <summary>Held still for a moment (staggered by a hit, or HoldForFight while the vampire closes in).</summary>
+    public bool IsHeld => Time.time < staggerUntil;
     /// <summary>True if the vampire can hit this officer in a fight: not dead and not already grabbed.</summary>
     /// <summary>True once the vampire has turned this officer into his thrall (see ThrallAbility): he fights for the vampire and can no longer be hit or bitten by him.</summary>
     public bool IsThrall { get; set; }
@@ -276,6 +282,15 @@ public class PoliceAI : MonoBehaviour
             return;
         }
 
+        // Locked in his cell: the watch officer keeps calm and holds fire until the vampire is out.
+        if (VampireInHoldFireZone())
+        {
+            if (engaged || currentState != State.Idle) { engaged = false; StopMoving(); currentState = State.Idle; }
+            ReleaseFireToken();
+            lastVampirePos = vampire.position;
+            return;
+        }
+
         WatchVampire();
         if (!engaged) return;
         if (enableMelee && HandleMelee()) return;
@@ -307,6 +322,13 @@ public class PoliceAI : MonoBehaviour
     }
 
     // ------------------------------------------------------------ reacting to the vampire
+
+    /// <summary>True while the vampire stands inside holdFireWhileVampireInside (e.g. his cell).</summary>
+    public bool VampireInHoldFireZone()
+    {
+        if (holdFireWhileVampireInside == null || vampire == null || !holdFireWhileVampireInside.enabled) return false;
+        return holdFireWhileVampireInside.bounds.Contains(vampire.position + Vector3.up * 0.5f);
+    }
 
     /// <summary>Wakes the officer up when the vampire moves.</summary>
     void WatchVampire()

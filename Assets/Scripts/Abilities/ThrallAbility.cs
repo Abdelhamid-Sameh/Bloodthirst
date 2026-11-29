@@ -98,6 +98,8 @@ public class ThrallAbility : MonoBehaviour
     protected virtual Color PoolGlow => new Color(0.55f, 0.14f, 0.85f);
     protected virtual Color DustColor => new Color(0.18f, 0.05f, 0.30f, 0.85f);
     protected virtual bool TargetsOfficers => true;
+    /// <summary>Whether this officer can be picked (Shadow Bite: every officer; Blood Leap: only officers flagged bloodLeapTarget).</summary>
+    protected virtual bool CanTargetOfficer(PoliceAI officer) => TargetsOfficers;
     protected virtual bool AtCapacity => ActiveThralls >= maxThralls;
     protected virtual string CountLabel => ActiveThralls + "/" + maxThralls;
     protected VampireController Controller => controller;
@@ -262,9 +264,8 @@ void UpdateAiming(Mouse mouse)
         Vector3 c = transform.position;
         foreach (HumanAI h in FindObjectsByType<HumanAI>(FindObjectsSortMode.None))
             if (h.CanBeBitten && FlatDistance(h.transform.position, c) <= range) candidates.Add(h.transform);
-        if (TargetsOfficers)
         foreach (PoliceAI p in FindObjectsByType<PoliceAI>(FindObjectsSortMode.None))
-            if (p.CanBeHit && FlatDistance(p.transform.position, c) <= range) candidates.Add(p.transform);
+            if (CanTargetOfficer(p) && p.CanBeHit && FlatDistance(p.transform.position, c) <= range) candidates.Add(p.transform);
     }
 
     void UpdateTargetRings(float groundY, float pulse)

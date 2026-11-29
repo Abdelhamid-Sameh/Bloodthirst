@@ -26,6 +26,9 @@ public class VampireWakeUp : MonoBehaviour
     public float sleepSeconds = 3f;
     [Tooltip("How long he stays slumped before he drinks by himself. Below 0 = wait until BeginDrinking() is called.")]
     public float exhaustedSeconds = 4f;
+    [Tooltip("Skip the drink: once he has stood exhausted for exhaustedSeconds he goes to idle and the player can walk around the cell.\n" +
+             "Level2_Ali: on, his mana comes from the rat in the cell instead (CellRat).")]
+    public bool skipDrink = false;
     [Tooltip("Safety: give up (and give him his controls back) if the animation never finishes.")]
     public float timeout = 45f;
 
@@ -175,6 +178,19 @@ public class VampireWakeUp : MonoBehaviour
             if (Aborted(started)) yield break;
             ClearStrayTriggers();
             yield return null;
+        }
+
+        if (skipDrink && !drinkRequested)
+        {
+            // no drink: shake the exhaustion off and hand over the controls (the cell's rat gives the mana)
+            animator.CrossFadeInFixedTime("Idle", 0.4f, 0);
+            yield return new WaitForSeconds(0.4f);
+            vampire.EndAbility();
+            IsWaking = false;
+            HasWoken = true;
+            routine = null;
+            onWoke.Invoke();
+            yield break;
         }
 
         // drink
