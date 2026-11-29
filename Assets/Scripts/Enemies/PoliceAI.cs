@@ -872,6 +872,13 @@ if (enableMelee && Time.time < blockUntil) return; // guard up: the blow does no
     }
 
 
+    /// <summary>Makes the officer fight the vampire right now, without waiting to see him move (a squad bursting through a door does not wait).</summary>
+    public void Engage()
+    {
+        engaged = true;
+        lastMoveTime = Time.time;
+    }
+
 /// <summary>The vampire is closing in to fight: stand still (no walking, no shooting) for a moment so he can reach you.</summary>
     public void HoldForFight(float seconds)
     {
