@@ -9,3 +9,7 @@ Pistol Idle (officer ready stance) | Mixamo (Adobe) | https://www.mixamo.com | f
 --- Armoured Officer / boss (Sohaila) ---
 Armoured Officer model (Soldier body + head, textures) | source: TO FILL IN (author, link, licence) | Assets/Armoured Officer/
 Boss animations: Pistol Idle, Walking, Firing Rifle, Moving Firing Rifle, Reload, Bash, Hit Reaction, Death From Right | Mixamo (Adobe) | https://www.mixamo.com | free Mixamo licence | Assets/Armoured Officer/
+Boss animations (added later): Stumble Backwards, Getting Up | Mixamo (Adobe) | https://www.mixamo.com | free Mixamo licence | Assets/Armoured Officer/
+Shotgun model (low_poly_shotgun_escort_gladius_mpa20.glb) | author, link and licence: TO FILL IN (copy them from the page you downloaded it from) | Assets/Armoured Officer/
+Flashlight model (flashlight.glb) | author, link and licence: TO FILL IN | Assets/Armoured Officer/
+Package: Unity glTFast (com.unity.cloud.gltfast 6.21.0) | Unity Technologies | installed so the .glb weapon models import

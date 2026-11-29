@@ -75,12 +75,25 @@ private float stateTimer;
         hasHitAnim = HasAnimatorParameter("Hit");
     }
 
-    private void Start()
+private void Start()
     {
         if (vampirePlayer == null)
         {
             GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
             if (playerObj != null) vampirePlayer = playerObj.transform;
+        }
+
+        // Make sure the agent is actually standing on the NavMesh before any agent call.
+        if (!agent.isOnNavMesh)
+        {
+            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 5f, NavMesh.AllAreas))
+            {
+                agent.Warp(hit.position);
+            }
+            else
+            {
+                Debug.LogWarning($"[HumanAI] '{name}' is not on or near a NavMesh. Bake the NavMesh (Window > AI > Navigation) or move this human onto it.", this);
+            }
         }
 
         SetIdle();
@@ -90,6 +103,14 @@ private float stateTimer;
     {
         // Grabbed or dead humans are driven by the vampire, not by this state machine.
         if (currentState == State.Captured || currentState == State.Dead) return;
+
+        // Without a valid NavMesh under the agent, none of the agent calls below are allowed.
+        if (!AgentReady)
+        {
+            if (animator != null) animator.SetFloat("Speed", 0f);
+            return;
+        }
+
 
         // 1. Check line of sight to Vampire (only during Idle or Walking)
         if ((currentState == State.Idle || currentState == State.Walking) && CheckLineOfSight())
@@ -123,13 +144,20 @@ private float stateTimer;
         animator.SetFloat("Speed", currentSpeed);
     }
 
-    private void SetIdle()
+private void SetIdle()
     {
         currentState = State.Idle;
-        agent.isStopped = true;
-        agent.velocity = Vector3.zero;
+        if (AgentReady)
+        {
+            agent.isStopped = true;
+            agent.velocity = Vector3.zero;
+        }
         stateTimer = 0f;
     }
+
+/// <summary>True only when the NavMeshAgent is enabled and placed on a NavMesh (required for isStopped, velocity, SetDestination, etc.).</summary>
+    private bool AgentReady => agent != null && agent.enabled && agent.isOnNavMesh;
+
 
     private void SetNewWanderDestination()
     {

@@ -138,14 +138,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3331002691280190193}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.3979537, y: 0.5154325, z: 0.52402765, w: 0.5489603}
-  m_LocalPosition: {x: 0.070486106, y: 0.4648087, z: 0.06324181}
+  m_LocalRotation: {x: 0.3908044, y: 0.6321709, z: 0.6148927, w: 0.26370227}
+  m_LocalPosition: {x: -0.002122907, y: 0.053224742, z: -0.012296461}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4588710109092514328}
   - {fileID: 351646742172605166}
-  m_Father: {fileID: 8184067703521764123}
+  m_Father: {fileID: 160151300805216149}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4355431949016540647
 GameObject:
@@ -176,7 +176,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8353778375676531185}
   - {fileID: 4198851383091095268}
   m_Father: {fileID: 4733618420086910366}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -426,15 +425,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2774220344278030320, guid: 64785f72c499f9d4fa9c309c62b00205, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.0030352548
+      value: -0.035885766
       objectReference: {fileID: 0}
     - target: {fileID: 2774220344278030320, guid: 64785f72c499f9d4fa9c309c62b00205, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.24126717
+      value: 0.24573578
       objectReference: {fileID: 0}
     - target: {fileID: 2774220344278030320, guid: 64785f72c499f9d4fa9c309c62b00205, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.02329249
+      value: 0.026734896
       objectReference: {fileID: 0}
     - target: {fileID: 2774220344278030320, guid: 64785f72c499f9d4fa9c309c62b00205, type: 3}
       propertyPath: m_LocalRotation.w
@@ -567,6 +566,9 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 6502182839619065283, guid: 2fcc99d4b2739ce4db0de0d58b87ee3d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8353778375676531185}
     - targetCorrespondingSourceObject: {fileID: 1852576806548013000, guid: 2fcc99d4b2739ce4db0de0d58b87ee3d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8184067703521764123}
@@ -575,6 +577,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 4332441718264814918}
   m_SourcePrefab: {fileID: 100100000, guid: 2fcc99d4b2739ce4db0de0d58b87ee3d, type: 3}
+--- !u!4 &160151300805216149 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6502182839619065283, guid: 2fcc99d4b2739ce4db0de0d58b87ee3d, type: 3}
+  m_PrefabInstance: {fileID: 6342365792590189142}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &4733618420086910366 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1852576806548013000, guid: 2fcc99d4b2739ce4db0de0d58b87ee3d, type: 3}
@@ -598,7 +605,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossGunHold
   leftHandGrip: {fileID: 7759730977211388391}
-  leftHandStrength: 1
+  leftHandStrength: 0
   blendSpeed: 8
 --- !u!4 &6885482011995157949 stripped
 Transform:
