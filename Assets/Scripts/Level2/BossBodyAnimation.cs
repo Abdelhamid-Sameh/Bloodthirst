@@ -28,6 +28,8 @@ public class BossBodyAnimation : MonoBehaviour
     public Transform shotgunSocket;
     [Tooltip("Child of the shotgun socket by default. Drag the flashlight in here (or move this to the left hand).")]
     public Transform flashlightSocket;
+    [Tooltip("The shotgun's muzzle (+Z points along the barrel). Spawn the muzzle flash and the pellets here when Fired is raised.")]
+    public Transform muzzle;
 
     [Header("Timing (seconds after the call; these match the clips at the speeds set in the Animator)")]
     public float fireDelay = 0.05f;
@@ -173,6 +175,8 @@ public class BossBodyAnimation : MonoBehaviour
         animator.SetBool(DownHash, false);
         animator.SetFloat(SpeedHash, 0f);
         animator.Rebind();
+        BossGunHold hold = animator.GetComponent<BossGunHold>();
+        if (hold != null) hold.ResetHold();
         animator.Update(0f);
     }
 
@@ -225,5 +229,6 @@ public class BossBodyAnimation : MonoBehaviour
     {
         if (shotgunSocket != null) { Gizmos.color = new Color(1f, 0.3f, 0.2f); Gizmos.DrawWireSphere(shotgunSocket.position, 0.06f); }
         if (flashlightSocket != null) { Gizmos.color = new Color(1f, 0.9f, 0.3f); Gizmos.DrawWireSphere(flashlightSocket.position, 0.04f); }
+        if (muzzle != null) { Gizmos.color = new Color(1f, 0.5f, 0.1f); Gizmos.DrawWireSphere(muzzle.position, 0.03f); Gizmos.DrawRay(muzzle.position, muzzle.forward * 0.3f); }
     }
 }
