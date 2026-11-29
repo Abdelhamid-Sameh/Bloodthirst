@@ -10,7 +10,7 @@ using UnityEngine.UI;
 /// Listen to onStageChanged to start your part; call Advance to move on; call BossDefeated when the armored officer falls.
 /// Blood does not drain in Level 2 (VampireBlood drain is 0 in this scene: the police serum). Damage and bites still count.
 /// Debug (vampire's debugKeys on): F5..F10 jump to each checkpoint in order, F11 = the boss is beaten,
-/// F4 = out of cell 1 (temporary, until the teleport escape exists), F12 = the ending (castle gate, news report, credits).
+/// F3 = the credits alone, F12 = the ending (castle gate, news report, credits).
 /// </summary>
 public class Level2Director : MonoBehaviour
 {
@@ -25,8 +25,6 @@ public class Level2Director : MonoBehaviour
     public float respawnDelay = 3f;
     [Tooltip("The checkpoints in level order (debug keys jump to them).")]
     public RoomCheckpoint[] checkpoints = new RoomCheckpoint[0];
-    [Tooltip("TEMPORARY (debug key F4): just outside cell 1's bars, until Ali's teleport escape is in. Remove then.")]
-    public Vector3 debugCellExit = new Vector3(4.5f, 0.05f, 1.6f);
     [Tooltip("Debug key F12: inside the castle gate, then the ending plays.")]
     public Vector3 debugCastle = new Vector3(-345f, 0.1f, 300f);
 
@@ -57,7 +55,7 @@ public class Level2Director : MonoBehaviour
     public UnityEvent onBossDefeated = new UnityEvent();
 
     CanvasGroup fade;
-    bool travelling;
+    bool travelling, bossDone;
 
     void Awake()
     {
@@ -104,6 +102,7 @@ public class Level2Director : MonoBehaviour
     void SetStage(Stage stage)
     {
         Current = stage;
+        if (stage >= Stage.Streets && !bossDone) { bossDone = true; onBossDefeated.Invoke(); }   // skipped past the fight (debug jumps): end it as if he had won
         Debug.Log("[Level2] Stage: " + stage);
         ApplyFraming(stage);
         onStageChanged.Invoke(stage);
@@ -125,7 +124,8 @@ public class Level2Director : MonoBehaviour
 
     public void BossDefeated()
     {
-        if (Current >= Stage.Streets) return;
+        if (bossDone) return;
+        bossDone = true;
         LevelToast.Show("The Armoured Officer falls", "The gate is open");
         onBossDefeated.Invoke();
     }
@@ -195,7 +195,7 @@ public class Level2Director : MonoBehaviour
             SetStage(checkpoints[i].stage);
         }
         if (kb.f11Key.wasPressedThisFrame) BossDefeated();
-        if (kb.f4Key.wasPressedThisFrame) PlaceAt(debugCellExit, Quaternion.Euler(0f, 180f, 0f));
+        if (kb.f3Key.wasPressedThisFrame) { var ending = FindFirstObjectByType<CastleEnding>(); if (ending != null) ending.ShowCredits(); }
         if (kb.f12Key.wasPressedThisFrame) { PlaceAt(debugCastle, Quaternion.Euler(0f, 270f, 0f)); Advance(Stage.Ending); }
     }
 
