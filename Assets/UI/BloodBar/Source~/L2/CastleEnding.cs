@@ -193,7 +193,32 @@ public class CastleEnding : MonoBehaviour
         if (voice != null) voice.Stop();
         news.alpha = 0f;
 
-        // the title card, then the credits
+        yield return TitleAndCredits();
+    }
+
+    /// <summary>Debug (F3): the title card and the credits on their own, from wherever he is.</summary>
+    public void ShowCredits()
+    {
+        if (ended) return;
+        ended = true;
+        StartCoroutine(CreditsOnly());
+    }
+
+    IEnumerator CreditsOnly()
+    {
+        Level2Director.Instance.vampire.BeginAbility();
+        HideGameplayUI();
+        BossBar.Hide();
+        BuildUI();
+        marchTarget = windTarget = 0f;
+        yield return Fade(black, 1f, 1f);
+        // only the credits music from here: whatever was playing where he stood (level or boss music, alarms) stops
+        foreach (var a in FindObjectsByType<AudioSource>(FindObjectsSortMode.None)) if (a.gameObject != gameObject) a.Stop();
+        yield return TitleAndCredits();
+    }
+
+    IEnumerator TitleAndCredits()
+    {
         yield return Fade(endCard, 1f, 1.5f);
         yield return WaitOrSkip(3f);
         music = Source(creditsMusic, false);
