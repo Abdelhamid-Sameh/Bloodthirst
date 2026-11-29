@@ -49,6 +49,8 @@ public class PoliceAI : MonoBehaviour
     public float maxHealth = 70f;
     [Tooltip("The vampire can only bite this officer once his health is at or below this fraction of maxHealth (0.4 = 40%). Weaken him with the fight first. 1 = can always be bitten.")]
     [Range(0f, 1f)] public float biteHealthFraction = 0.4f;
+    [Tooltip("Level 2 watch officer: the vampire can bite him even at full health (normally only officers at or below the health fraction above can be bitten).")]
+    public bool bitableAtFullHealth = false;
     [Tooltip("Seconds the officer cannot shoot after being hit.")]
     public float hitStaggerTime = 0.6f;
     [Tooltip("How far a hit pushes the officer back.")]
@@ -141,7 +143,7 @@ public class PoliceAI : MonoBehaviour
     /// <summary>True once the fight has worn him down far enough for a bite to finish him.</summary>
     public bool IsWeakEnoughToBite => HealthFraction <= biteHealthFraction;
     /// <summary>True if the vampire is allowed to grab and bite this officer: not dead, not grabbed, and weakened enough.</summary>
-    public bool CanBeBitten => CanBeHit && IsWeakEnoughToBite;
+    public bool CanBeBitten => CanBeHit && (IsWeakEnoughToBite || bitableAtFullHealth);
 
     NavMeshAgent agent;
     Collider[] ownColliders;
