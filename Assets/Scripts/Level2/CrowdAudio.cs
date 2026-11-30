@@ -52,6 +52,13 @@ public class CrowdAudio : MonoBehaviour
             centre += t.transform.position;
             if (Random.Range(0, count) == 0) one = t;   // a random one of them
         }
+        // Room 4 followers (CrowdFollower) count as part of the crowd too
+        foreach (var f in CrowdFollower.All)
+        {
+            if (f == null) continue;
+            count++;
+            centre += f.transform.position;
+        }
         float size = Mathf.Clamp01(count / (float)Mathf.Max(1, fullCrowd));
         if (count > 0) transform.position = centre / count;
         stepSource.volume = Mathf.MoveTowards(stepSource.volume, stepsVolume * size, Time.deltaTime * 0.5f);

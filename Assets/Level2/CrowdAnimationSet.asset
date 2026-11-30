@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea11c21b9c6177f4bac549dcfce38f28, type: 3}
+  m_Name: CrowdAnimationSet
+  m_EditorClassIdentifier: Assembly-CSharp::CrowdAnimationSet
+  entries:
+  - original: {fileID: 9100000, guid: 1c84513ac7e766547b4b707dffd07a58, type: 2}
+    follower: {fileID: 9100000, guid: 206411a643875f74d9b45b9fa4292cb0, type: 2}
+    panicked: {fileID: 9100000, guid: 3af81c8100903f149adaa93fb116e5e1, type: 2}
+  - original: {fileID: 9100000, guid: 18f39734378c9034ea9f40385c2cff3c, type: 2}
+    follower: {fileID: 9100000, guid: d12845b132f74464db26b0dce9cd9796, type: 2}
+    panicked: {fileID: 9100000, guid: cb8e470b6aee62e48b005f514ebd947a, type: 2}
+  - original: {fileID: 9100000, guid: bd0d21326848ec94c9ee269aad8d4404, type: 2}
+    follower: {fileID: 9100000, guid: e755f0e1d28754743a2e82d3b65daa0b, type: 2}
+    panicked: {fileID: 9100000, guid: 508585a1754baac4899af1da643abb78, type: 2}
+  - original: {fileID: 9100000, guid: 441546f6f36bf6d429c4cb4f52687e82, type: 2}
+    follower: {fileID: 9100000, guid: 006ca6237eccc3744ad1df912fd6f434, type: 2}
+    panicked: {fileID: 9100000, guid: 3b43d286c077ce04b82f0500474d489d, type: 2}
+  - original: {fileID: 9100000, guid: 3c946ce8aec15614aaa80e4fd8616b43, type: 2}
+    follower: {fileID: 9100000, guid: 70f6ce29b47987f4c9b8ac140cbcdc9d, type: 2}
+    panicked: {fileID: 0}
+  - original: {fileID: 9100000, guid: a402b97aae2841c4483e67fa4c8de88d, type: 2}
+    follower: {fileID: 9100000, guid: 3e360639603044d439228919e4632006, type: 2}
+    panicked: {fileID: 0}
