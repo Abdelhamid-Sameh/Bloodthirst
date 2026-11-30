@@ -126,11 +126,32 @@ public class CrowdFollower : MonoBehaviour
     public static int RecruitAround(Vector3 centre, float radius)
     {
         int turned = 0;
+        LastUnreachable = 0;
         foreach (HumanAI h in FindObjectsByType<HumanAI>(FindObjectsSortMode.None))
-            if (Flat(h.transform.position - centre).magnitude <= radius && Recruit(h.gameObject) != null) turned++;
+            if (Flat(h.transform.position - centre).magnitude <= radius)
+            {
+                if (!CanWalkTo(h.transform.position, centre)) { LastUnreachable++; continue; }   // behind a wall: he could never reach the crowd
+                if (Recruit(h.gameObject) != null) turned++;
+            }
         foreach (PoliceAI p in FindObjectsByType<PoliceAI>(FindObjectsSortMode.None))
-            if (Flat(p.transform.position - centre).magnitude <= radius && Recruit(p.gameObject) != null) turned++;
+            if (Flat(p.transform.position - centre).magnitude <= radius)
+            {
+                if (!CanWalkTo(p.transform.position, centre)) { LastUnreachable++; continue; }
+                if (Recruit(p.gameObject) != null) turned++;
+            }
         return turned;
+    }
+
+    /// <summary>How many people inside the radius of the last RecruitAround were left alone because no walking path leads to the centre.</summary>
+    public static int LastUnreachable { get; private set; }
+
+    /// <summary>True when a complete walking path exists on the NavMesh. A spot that is not on the NavMesh at all counts as reachable (he gets warped onto it).</summary>
+    public static bool CanWalkTo(Vector3 from, Vector3 to)
+    {
+        if (!NavMesh.SamplePosition(from, out NavMeshHit a, 3f, NavMesh.AllAreas)) return true;
+        if (!NavMesh.SamplePosition(to, out NavMeshHit b, 3f, NavMesh.AllAreas)) return true;
+        NavMeshPath path = new NavMeshPath();
+        return NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
     }
 
     public static void ReleaseAll()

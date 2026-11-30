@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -6,8 +7,11 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// TEST ONLY (Sohaila): lets you see the Room 4 crowd and the panicked civilians before Ali's Turning exists.
-/// Jump to the streets with F9 (vampire's debug keys), then:
-///   7 = turn everyone around him (what the Turning will do)      8 = add a test crowd of followers around him
+/// On Play it skips the cells and puts the vampire in the middle of the city street, with extra people duplicated
+/// into it and everybody behaving normally. Then press the on-screen button (or 7) to turn everyone around him into
+/// obedient followers. (Untick Start In City to play the level from the beginning and use F9 instead.)
+///   7 or the button = turn everyone around him (what the Turning will do)
+///                                                                  8 = add a test crowd of followers around him
 ///   9 = release all followers (the test crowd is removed)         0 = the vampire walks west to the castle by himself (again = stop)
 ///   V = civilians panicked animations on / off                    G = print crowd numbers to the Console (spacing, speed, who is settled)
 /// Delete the "Room4_AnimTest" object (or this script) before the scenes are merged.
@@ -18,12 +22,27 @@ public class CrowdTester : MonoBehaviour
     public GameObject[] civilianPrefabs;
     [Tooltip("Where the vampire walks with key 0 (the castle gate marker).")]
     public Transform marchTarget;
-    public float turnRadius = 15f;
+    [Tooltip("Everybody within this distance of the vampire is turned (the real Turning will use its own radius).")]
+    public float turnRadius = 70f;
     public int testCrowdSize = 16;
+
+    [Header("Start of the test")]
+    [Tooltip("On Play: skip the cells, stand in the city street and let everybody behave normally until you turn them.")]
+    public bool startInCity = true;
+    [Tooltip("Where the vampire stands and where the extra people are put (the CiviliansToTurn marker).")]
+    public Transform startPoint;
+    [Tooltip("People duplicated into the street so it looks like a real crowd (on top of the 8 already there).")]
+    public int extraPeople = 45;
+    [Tooltip("The extra people are spread over this distance around the start point.")]
+    public float populateRadius = 38f;
+    public bool showButtons = true;
     [Tooltip("Walking speed of the automatic march. The vampire's own speed is 6 (9.6 sprinting).")]
     public float marchSpeed = 5f;
 
     readonly List<GameObject> spawned = new List<GameObject>();
+    readonly List<GameObject> population = new List<GameObject>();
+    int humanCount;
+    float countTimer;
     NavMeshPath marchPath;
     int marchCorner;
     bool marching;
@@ -34,11 +53,48 @@ public class CrowdTester : MonoBehaviour
     {
         VampireController v = FindFirstObjectByType<VampireController>();
         if (v != null) { vampire = v.transform; body = v.GetComponent<CharacterController>(); }
+        if (startInCity) StartCoroutine(BeginInCity());
+    }
+
+    IEnumerator BeginInCity()
+    {
+        // let Level2Director and the wake-up start first, then take over
+        for (int i = 0; i < 4; i++) yield return null;
+        if (vampire == null) yield break;
+        VampireWakeUp wake = FindFirstObjectByType<VampireWakeUp>();
+        if (wake != null) wake.SkipToAwake();
+        Level2Director dir = Level2Director.Instance;
+        if (dir != null)
+        {
+            RoomCheckpoint streets = null;
+            foreach (RoomCheckpoint c in dir.checkpoints) if (c != null && c.stage == Level2Director.Stage.Streets) streets = c;
+            const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+            if (streets != null)
+            {
+                System.Reflection.MethodInfo place = typeof(Level2Director).GetMethod("Place", any);
+                System.Reflection.MethodInfo setStage = typeof(Level2Director).GetMethod("SetStage", any);
+                if (place != null) place.Invoke(dir, new object[] { streets });
+                streets.Reach();
+                if (setStage != null) setStage.Invoke(dir, new object[] { streets.stage });
+            }
+        }
+        yield return null;
+        // everybody normal until the button is pressed (the Streets stage would otherwise start them panicked)
+        if (Room4Crowd.Instance != null) Room4Crowd.Instance.SetPanicked(false);
+        Vector3 at = startPoint != null ? startPoint.position : vampire.position;
+        if (NavMesh.SamplePosition(at, out NavMeshHit hit, 8f, NavMesh.AllAreas)) at = hit.position;
+        if (body != null) body.enabled = false;
+        vampire.position = at;
+        vampire.rotation = Quaternion.LookRotation(Vector3.left);
+        if (body != null) body.enabled = true;
+        Populate();
     }
 
     void Update()
     {
         if (marching) MarchStep();
+        countTimer -= Time.deltaTime;
+        if (countTimer <= 0f) { countTimer = 0.5f; CountHumans(); }
 
         Keyboard kb = Keyboard.current;
         if (kb == null) return;
@@ -55,7 +111,58 @@ public class CrowdTester : MonoBehaviour
     {
         if (vampire == null) return;
         int n = CrowdFollower.RecruitAround(vampire.position, turnRadius);
-        LevelToast.Show("Test: turned", n + " followers (" + CrowdFollower.Count + " in the crowd)");
+        LevelToast.Show("Test: turned", n + " followers (" + CrowdFollower.Count + " in the crowd)" + (CrowdFollower.LastUnreachable > 0 ? ", " + CrowdFollower.LastUnreachable + " unreachable behind walls" : ""));
+    }
+
+    /// <summary>Duplicates the civilian prefabs into the street around the start point so it looks like a real crowd.</summary>
+    public void Populate()
+    {
+        if (civilianPrefabs == null || civilianPrefabs.Length == 0 || extraPeople <= 0) return;
+        Vector3 centre = startPoint != null ? startPoint.position : (vampire != null ? vampire.position : Vector3.zero);
+        List<Vector3> taken = new List<Vector3>();
+        foreach (HumanAI h in FindObjectsByType<HumanAI>(FindObjectsSortMode.None)) taken.Add(h.transform.position);
+        if (vampire != null) taken.Add(vampire.position);
+        int made = 0;
+        for (int tries = 0; tries < extraPeople * 40 && made < extraPeople; tries++)
+        {
+            Vector2 r = Random.insideUnitCircle * populateRadius;
+            Vector3 want = centre + new Vector3(r.x, 0f, r.y);
+            if (!NavMesh.SamplePosition(want, out NavMeshHit hit, 3f, NavMesh.AllAreas)) continue;
+            bool crowded = false;
+            foreach (Vector3 t in taken) if ((t - hit.position).sqrMagnitude < 1.5f * 1.5f) { crowded = true; break; }
+            if (crowded) continue;
+            if (!CrowdFollower.CanWalkTo(hit.position, centre)) continue;   // not behind a building: only where they can walk to the street
+            GameObject prefab = civilianPrefabs[made % civilianPrefabs.Length];
+            GameObject g = Instantiate(prefab, hit.position, Quaternion.Euler(0f, Random.value * 360f, 0f));
+            g.name = "CROWD_" + prefab.name + "_" + made;
+            population.Add(g);
+            taken.Add(hit.position);
+            made++;
+        }
+        CountHumans();
+    }
+
+    void CountHumans()
+    {
+        int n = 0;
+        foreach (HumanAI h in FindObjectsByType<HumanAI>(FindObjectsSortMode.None)) if (h.IsAlive && h.GetComponent<CrowdFollower>() == null) n++;
+        humanCount = n;
+    }
+
+    void OnGUI()
+    {
+        if (!showButtons) return;
+        float k = Mathf.Max(1f, Screen.height / 540f);
+        Matrix4x4 old = GUI.matrix;
+        GUI.matrix = Matrix4x4.Scale(new Vector3(k, k, 1f));
+        GUILayout.BeginArea(new Rect(10f, 10f, 300f, 200f), GUI.skin.box);
+        GUILayout.Label("Room 4 crowd test");
+        GUILayout.Label("Normal people: " + humanCount + "     Followers: " + CrowdFollower.Count);
+        if (GUILayout.Button("Turn everyone around me into followers  (7)")) TurnAround();
+        if (GUILayout.Button(marching ? "Stop walking  (0)" : "Walk west to the castle  (0)")) { if (marching) StopMarch(); else StartMarch(); }
+        if (GUILayout.Button("Release followers  (9)")) Clear();
+        GUILayout.EndArea();
+        GUI.matrix = old;
     }
 
     public void SpawnCrowd(int count)
