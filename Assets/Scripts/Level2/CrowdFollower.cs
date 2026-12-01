@@ -20,7 +20,8 @@ public class CrowdSettings
     public float slotJitter = 0.2f;
 
     [Header("Speed")]
-    public float maxSpeed = 10f;
+    [Tooltip("Fastest a follower ever moves. Obedient followers only shuffle: keep this below 4, where the run animations would start. A follower who falls far behind out of sight jumps back to the crowd (see Teleport Distance).")]
+    public float maxSpeed = 3f;
     [Tooltip("Slowest a follower walks while he is on his way to his slot.")]
     public float minMoveSpeed = 1.1f;
     [Tooltip("Extra speed per metre he is behind his slot (so stragglers catch up).")]
@@ -31,7 +32,7 @@ public class CrowdSettings
     [Header("Animation")]
     [Tooltip("Ground speed (m/s) at which the Obedient Walking clip plays at normal speed. The clip is a very slow shuffle (one step cycle in 3.9 s), so it is sped up to match the ground speed.")]
     public float walkReferenceSpeed = 0.9f;
-    [Tooltip("Most the shuffle is sped up (above this ground speed the run clip takes over anyway).")]
+    [Tooltip("Most the shuffle is sped up to match the ground speed.")]
     public float maxWalkAnimSpeed = 4f;
 
     [Header("Body")]
@@ -56,7 +57,7 @@ public class CrowdSettings
 ///   slot is on walkable ground, the crowd bends round corners with him, squeezes into a narrow road and spreads out in an open one.
 ///   Each follower has his own slot, so they do not pile up; the agents' avoidance only has to smooth the small stuff.
 /// - When he stops they stop, turn to face him and stand idle. When he walks they shuffle (the Obedient Walking clip, sped up to
-///   the ground speed); when they have to hurry (more than a few m/s) the character's own run takes over.
+///   the ground speed); they never run: even stragglers only shuffle faster (up to Max Speed).
 /// - A follower who falls far behind out of sight jumps to his slot, so the crowd is always with him at the castle gate.
 /// - When a checkpoint puts the world back (CheckpointState re-enables the human's / officer's own AI) the follower is released.
 ///
@@ -145,13 +146,20 @@ public class CrowdFollower : MonoBehaviour
     /// <summary>How many people inside the radius of the last RecruitAround were left alone because no walking path leads to the centre.</summary>
     public static int LastUnreachable { get; private set; }
 
-    /// <summary>True when a complete walking path exists on the NavMesh. A spot that is not on the NavMesh at all counts as reachable (he gets warped onto it).</summary>
-    public static bool CanWalkTo(Vector3 from, Vector3 to)
+    /// <summary>
+    /// True when he can walk to the spot without a big detour: a complete path on the NavMesh whose length is at most
+    /// maxDetour times the straight distance (plus 8 m). Someone on the other side of a building block, who would have to walk
+    /// right round it, is not 'around' the vampire. A spot that is not on the NavMesh at all counts as reachable (he gets warped onto it).
+    /// </summary>
+    public static bool CanWalkTo(Vector3 from, Vector3 to, float maxDetour = 2f)
     {
         if (!NavMesh.SamplePosition(from, out NavMeshHit a, 3f, NavMesh.AllAreas)) return true;
         if (!NavMesh.SamplePosition(to, out NavMeshHit b, 3f, NavMesh.AllAreas)) return true;
         NavMeshPath path = new NavMeshPath();
-        return NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
+        if (!NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) return false;
+        float length = 0f;
+        for (int i = 1; i < path.corners.Length; i++) length += Vector3.Distance(path.corners[i - 1], path.corners[i]);
+        return length <= Flat(a.position - b.position).magnitude * maxDetour + 8f;
     }
 
     public static void ReleaseAll()

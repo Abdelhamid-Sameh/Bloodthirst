@@ -131,7 +131,7 @@ public class CrowdTester : MonoBehaviour
             bool crowded = false;
             foreach (Vector3 t in taken) if ((t - hit.position).sqrMagnitude < 1.5f * 1.5f) { crowded = true; break; }
             if (crowded) continue;
-            if (!CrowdFollower.CanWalkTo(hit.position, centre)) continue;   // not behind a building: only where they can walk to the street
+            if (!CrowdFollower.CanWalkTo(hit.position, centre, 1.4f)) continue;   // on the same street, not behind a building block
             GameObject prefab = civilianPrefabs[made % civilianPrefabs.Length];
             GameObject g = Instantiate(prefab, hit.position, Quaternion.Euler(0f, Random.value * 360f, 0f));
             g.name = "CROWD_" + prefab.name + "_" + made;

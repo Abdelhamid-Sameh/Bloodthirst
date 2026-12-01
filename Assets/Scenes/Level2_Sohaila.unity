@@ -39472,7 +39472,7 @@ MonoBehaviour:
     rowSpacing: 1.45
     maxColumns: 5
     slotJitter: 0.2
-    maxSpeed: 10
+    maxSpeed: 3
     minMoveSpeed: 1.1
     catchUpGain: 1.2
     arriveRadius: 0.5
