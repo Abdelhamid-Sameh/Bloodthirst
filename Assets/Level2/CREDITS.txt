@@ -13,3 +13,5 @@ Boss animations (added later): Stumble Backwards, Getting Up | Mixamo (Adobe) | 
 Shotgun model (low_poly_shotgun_escort_gladius_mpa20.glb) | author, link and licence: TO FILL IN (copy them from the page you downloaded it from) | Assets/Armoured Officer/
 Flashlight model (flashlight.glb) | author, link and licence: TO FILL IN | Assets/Armoured Officer/
 Package: Unity glTFast (com.unity.cloud.gltfast 6.21.0) | Unity Technologies | installed so the .glb weapon models import
+Room 4 follower animations: Obedient Walking (several characters) | Mixamo (Adobe) | https://www.mixamo.com | free Mixamo licence | Assets/Level2/Humans Obedient Walking/ (the officers' copy, Officer_ObedientWalk.anim, is made from James Obedient Walking)
+Room 4 panicked civilian animations: Scared Run, Run Forward, Nervously Look Around, Idle and others | Mixamo (Adobe) | https://www.mixamo.com | free Mixamo licence | Assets/Level2/Panicked Civilians/

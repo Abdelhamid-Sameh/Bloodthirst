@@ -318,7 +318,7 @@ public class CrowdFollower : MonoBehaviour
             animator.SetFloat(WalkMulHash, Mathf.Clamp(v / Mathf.Max(0.1f, Settings.walkReferenceSpeed), 0.5f, Settings.maxWalkAnimSpeed));
     }
 
-    // Far behind and nobody can see it, or stuck on something for seconds: put him back with the crowd.
+    // Far behind and nobody can see him, or stuck on something for seconds: put him back with the crowd (just out of sight, he walks in from there).
     void CheckFallingBehind(float distanceToSlot, float dt)
     {
         progressTimer += dt;
@@ -331,11 +331,27 @@ public class CrowdFollower : MonoBehaviour
         }
         if (distanceToSlot > Settings.teleportDistance || stuckSeconds >= 3f)
         {
-            if (!OnScreen(transform.position) && !OnScreen(slot))
+            if (!OnScreen(transform.position))
             {
-                agent.Warp(slot);
-                agent.ResetPath();
-                stuckSeconds = 0f;
+                Vector3 target = slot;
+                if (OnScreen(slot))
+                {
+                    // his slot is in view (slots are right behind him, and the camera follows him): put the follower just out of sight
+                    // behind the crowd, along the way the vampire walked, and he walks in from there
+                    bool found = false;
+                    for (float d = 10f; d <= 60f && !found; d += 5f)
+                    {
+                        PointBehind(d, out Vector3 back, out Vector3 backDir);
+                        if (NavMesh.SamplePosition(back, out NavMeshHit hit, 2f, NavMesh.AllAreas) && !OnScreen(hit.position)) { target = hit.position; found = true; }
+                    }
+                    if (!found) return;
+                }
+                if (Flat(target - slot).magnitude < distanceToSlot - 4f)   // only when it really brings him closer
+                {
+                    agent.Warp(target);
+                    agent.ResetPath();
+                    stuckSeconds = 0f;
+                }
             }
         }
     }
