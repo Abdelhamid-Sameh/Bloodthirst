@@ -339,7 +339,7 @@ public class CrowdFollower : MonoBehaviour
                     // his slot is in view (slots are right behind him, and the camera follows him): put the follower just out of sight
                     // behind the crowd, along the way the vampire walked, and he walks in from there
                     bool found = false;
-                    for (float d = 10f; d <= 60f && !found; d += 5f)
+                    for (float d = 10f + (Mathf.Abs(GetInstanceID()) % 6) * 3f; d <= 70f && !found; d += 5f)   // each follower starts at a different distance so they do not land on one spot
                     {
                         PointBehind(d, out Vector3 back, out Vector3 backDir);
                         if (NavMesh.SamplePosition(back, out NavMeshHit hit, 2f, NavMesh.AllAreas) && !OnScreen(hit.position)) { target = hit.position; found = true; }
