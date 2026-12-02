@@ -246,7 +246,7 @@ public class VampireController : MonoBehaviour
             UpdateGravity(false);
             biteTarget = null;
             CoffinInReach = null;
-            if (debugKeys && kb.rKey.wasPressedThisFrame) Respawn();
+            if (debugKeys && kb.rKey.wasPressedThisFrame) Respawn();   // R: rise again at the last checkpoint (alive, R switches abilities)
             return;
         }
 
@@ -269,7 +269,7 @@ public class VampireController : MonoBehaviour
         if (!grounded) StrongOfficerInReach = false;
         CoffinInReach = grounded ? FindNearestCoffin(transform.position, coffinRange) : null;
 
-        bool bitePressed = !AbilityAiming && (kb.eKey.wasPressedThisFrame || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame));
+        bool bitePressed = !AbilityAiming && (kb.fKey.wasPressedThisFrame || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame));   // F bites; with no victim in reach F uses a coffin or a lever (below, Interactable)
         if (bitePressed && biteTarget != null)
         {
             StartCoroutine(BiteRoutine(biteTarget));
@@ -426,14 +426,17 @@ public class VampireController : MonoBehaviour
     {
         readonly HumanAI human;
         readonly PoliceAI officer;
+        readonly BossCombat boss;
         public BiteTarget(HumanAI human) { this.human = human; }
         public BiteTarget(PoliceAI officer) { this.officer = officer; }
-        public bool IsValid => human != null || officer != null;
-        public Transform Transform => human != null ? human.transform : officer.transform;
+        public BiteTarget(BossCombat boss) { this.boss = boss; }
+        public bool IsValid => human != null || officer != null || boss != null;
+        public bool IsBoss => boss != null;
+        public Transform Transform => human != null ? human.transform : officer != null ? officer.transform : boss.transform;
         public GameObject GameObject => Transform.gameObject;
-        public void Capture(Transform biter) { if (human != null) human.OnCaptured(biter); else if (officer != null) officer.OnCaptured(biter); }
-        public void Release() { if (human != null) human.OnReleased(); else if (officer != null) officer.OnReleased(); }
-        public void Kill() { if (human != null) human.OnKilled(); else if (officer != null) officer.Die(); }
+        public void Capture(Transform biter) { if (human != null) human.OnCaptured(biter); else if (officer != null) officer.OnCaptured(biter); else if (boss != null) boss.OnBiteStart(); }
+        public void Release() { if (human != null) human.OnReleased(); else if (officer != null) officer.OnReleased(); else if (boss != null) boss.OnBiteEnd(); }
+        public void Kill() { if (human != null) human.OnKilled(); else if (officer != null) officer.Die(); else if (boss != null) boss.OnBitten(); }   // the boss only loses a big bite of health
     }
 
     /// <summary>Bites this human at once, wherever he stands (Blood Leap, after landing next to him). Feeds like a normal bite.</summary>
@@ -460,6 +463,12 @@ public class VampireController : MonoBehaviour
                 if (InBiteReach(officer.transform, ref reach)) StrongOfficerInReach = true;
             }
         }
+        foreach (BossCombat boss in BossCombat.All)   // the Armoured Officer, only while he is stunned on the ground (any side: he is a big target lying down)
+        {
+            if (!boss.CanBeBitten) continue;
+            float d = Vector3.ProjectOnPlane(boss.transform.position - transform.position, Vector3.up).magnitude - boss.bodyRadius;
+            if (d <= bestDistance) { best = new BiteTarget(boss); bestDistance = Mathf.Max(0f, d); }
+        }
         return best;
     }
 
@@ -483,9 +492,12 @@ public class VampireController : MonoBehaviour
         if (to.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(to);
         victim.Capture(transform);
         currentVictim = victim;
-        Vector3 hold = transform.position + transform.forward * victimHoldDistance;
-        hold.y = victimTransform.position.y;
-        victimTransform.position = hold;
+        if (!victim.IsBoss)   // the boss lies where he fell
+        {
+            Vector3 hold = transform.position + transform.forward * victimHoldDistance;
+            hold.y = victimTransform.position.y;
+            victimTransform.position = hold;
+        }
 
         animator.SetTrigger(BiteHash);
         if (sfx != null) sfx.PlayBite();
@@ -626,6 +638,16 @@ void DealAttackDamage()
             human.TakeHit(attackDamage, transform);
             onHit.Invoke(human.gameObject);
         }
+        foreach (ExplosiveBarrel barrel in ExplosiveBarrel.All.ToArray())   // a punch lights a fuel barrel
+            if (InSwing(barrel.transform) || Vector3.Distance(barrel.transform.position, transform.position) < attackRange + 0.4f) barrel.Ignite();
+        foreach (BossCombat boss in BossCombat.All.ToArray())
+        {
+            if (!boss.CanBeHit) continue;
+            Vector3 to = Vector3.ProjectOnPlane(boss.transform.position - transform.position, Vector3.up);
+            if (to.magnitude > attackRange + boss.bodyRadius || (to.magnitude > 0.2f && Vector3.Angle(transform.forward, to) > attackAngle * 0.5f)) continue;
+            boss.TakeMelee(attackDamage, transform, boss.transform.position + Vector3.up * 1.3f - to.normalized * boss.bodyRadius);
+            onHit.Invoke(boss.gameObject);
+        }
     }
 
     /// <summary>True if the thing is inside the swing's range and arc.</summary>
@@ -644,7 +666,9 @@ void DealAttackDamage()
         PoliceAI officer = c as PoliceAI;
         if (officer != null) return officer.CanBeHit;
         HumanAI human = c as HumanAI;
-        return human != null && human.CanBeHit;
+        if (human != null) return human.CanBeHit;
+        BossCombat boss = c as BossCombat;
+        return boss != null && boss.CanBeHit;
     }
 
     void ConsiderTarget(Component c, Vector3 aimDir, ref Component best, ref float bestDist)
@@ -667,6 +691,8 @@ Component FindFightTarget(Vector3 aimDir)
             if (officer.CanBeHit) ConsiderTarget(officer, aimDir, ref best, ref bestDist);
         foreach (HumanAI human in FindObjectsByType<HumanAI>(FindObjectsSortMode.None))
             if (human.CanBeHit) ConsiderTarget(human, aimDir, ref best, ref bestDist);
+        foreach (BossCombat boss in BossCombat.All)
+            if (boss.CanBeHit) ConsiderTarget(boss, aimDir, ref best, ref bestDist);
         return best;
     }
 
@@ -709,6 +735,7 @@ IEnumerator ApproachTarget(Component target)
     void HoldInFront(Component target, float blend)
     {
         if (target == null || !CanFight(target)) return;
+        if (target is BossCombat) return;   // the boss is far too heavy to be pulled in front and turned around (and his back must stay his back)
         Transform victim = target.transform;
         Vector3 want = transform.position + transform.forward * fightDistance;
         want.y = victim.position.y;

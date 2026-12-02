@@ -81,6 +81,17 @@ public class BatFangProjectile : MonoBehaviour
                 TurnBack();
                 return true;
             }
+            BossCombat boss = h.collider.GetComponentInParent<BossCombat>();
+            if (boss != null)
+            {
+                if (!boss.CanBeHit) continue;
+                transform.position = point;
+                owner.OnHitTarget(boss.gameObject, point);
+                boss.TakeThrow(owner.damage, point);
+                struckOut = boss.gameObject;
+                TurnBack();
+                return true;
+            }
             HumanAI human = h.collider.GetComponentInParent<HumanAI>();
             if (human != null)
             {
@@ -93,7 +104,9 @@ public class BatFangProjectile : MonoBehaviour
                 return true;
             }
 
-            // a wall, a door, a prop: it bounces off with a spark
+            // a wall, a door, a prop: it bounces off with a spark (and lights a fuel barrel)
+            ExplosiveBarrel barrel = h.collider.GetComponentInParent<ExplosiveBarrel>();
+            if (barrel != null) barrel.Ignite();
             transform.position = point - direction * 0.05f;
             owner.OnHitWall(point);
             TurnBack();
@@ -120,6 +133,14 @@ public class BatFangProjectile : MonoBehaviour
                 owner.OnHitTarget(officer.gameObject, point);
                 officer.TakeHit(owner.damage, owner.transform);
                 if (officer.IsAlive) officer.HoldForFight(owner.staggerSeconds);
+                continue;
+            }
+            BossCombat boss = h.collider.GetComponentInParent<BossCombat>();
+            if (boss != null)
+            {
+                if (!boss.CanBeHit || boss.gameObject == struckOut || !struckBack.Add(boss.gameObject)) continue;
+                owner.OnHitTarget(boss.gameObject, point);
+                boss.TakeThrow(owner.damage, point);
                 continue;
             }
             HumanAI human = h.collider.GetComponentInParent<HumanAI>();

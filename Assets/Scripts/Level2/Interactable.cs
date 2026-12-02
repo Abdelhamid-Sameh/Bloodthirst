@@ -48,6 +48,7 @@ public class Interactable : MonoBehaviour
         Keyboard kb = Keyboard.current;
         if (kb == null || vampire == null || !kb.fKey.wasPressedThisFrame) return;
         if (GameState.Paused || vampire.IsBusy || vampire.IsDead || vampire.AbilityAiming) return;
+        if (vampire.BiteTargetInReach != null) return;   // F bites first (same order as the HUD prompt)
         if (InReach(vampire) == this) Interact();
     }
 

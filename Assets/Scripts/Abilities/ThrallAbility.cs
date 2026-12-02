@@ -26,7 +26,7 @@ public class ThrallAbility : MonoBehaviour
 
     [Header("Ability")]
     [Tooltip("Key that starts or cancels aiming (the button at the bottom right does the same).")]
-    public Key hotkey = Key.Digit3;
+    public Key hotkey = Key.E;
     [Tooltip("How far around the vampire a target can be (metres).")]
     public float range = 10f;
     [Tooltip("Seconds before the ability can be used again.")]
@@ -80,6 +80,9 @@ public class ThrallAbility : MonoBehaviour
     CanvasGroup aimPrompt;
     RectTransform buttonRect;
     Vector2 buttonRest;
+    /// <summary>For AbilitySelector: the HUD button and where it rests.</summary>
+    public RectTransform HudButton => buttonRect;
+    public void SetHudRest(Vector2 p) => buttonRest = p;
     float shakeUntil;
 
     const int RingPoints = 96;
@@ -167,7 +170,7 @@ void OnDestroy()
 
         Keyboard kb = Keyboard.current;
         Mouse mouse = Mouse.current;
-        if (kb != null && kb[hotkey].wasPressedThisFrame) ToggleAiming();
+        if (kb != null && kb[hotkey].wasPressedThisFrame && AbilitySelector.IsSelected(this)) ToggleAiming();
         if (mode != Mode.Aiming) return;
 
         if (controller.IsDead || controller.IsBusy) { CancelAiming(); return; }
@@ -1078,6 +1081,7 @@ public class ThrallAbilityInstaller : MonoBehaviour
     Ensure<VampireMana>(vampire);
     Ensure<LightExposure>(vampire);
     Ensure<CheckpointState>(vampire);
+    Ensure<AbilitySelector>(vampire);   // R / wheel switch, E uses
 
     
 

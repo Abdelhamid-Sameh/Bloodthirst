@@ -26,6 +26,8 @@ public class IsometricCamera : MonoBehaviour
     public float minDistance = 24f;
     public float maxDistance = 56f;
     public float zoomStep = 4f;
+    [Tooltip("Mouse wheel zooms. Off: the wheel switches abilities (AbilitySelector).")]
+    public bool wheelZoom = false;
     public float zoomSmoothTime = 0.15f;
 
     [Header("Audio")]
@@ -82,7 +84,7 @@ public class IsometricCamera : MonoBehaviour
 
         if (!initialised) SnapToTarget();
 
-        if (Mouse.current != null)
+        if (wheelZoom && Mouse.current != null)
         {
             float scroll = Mouse.current.scroll.ReadValue().y;
             if (Mathf.Abs(scroll) > 0.01f) distance = Mathf.Clamp(distance - Mathf.Sign(scroll) * zoomStep, minDistance, maxDistance);

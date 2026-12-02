@@ -12,7 +12,7 @@ public class BloodLeapAbility : ThrallAbility
 {
     protected override void Awake()
     {
-        hotkey = Key.Digit1;
+        hotkey = Key.E;
         range = 8f;
         cooldown = 10f;
         accent = new Color(1f, 0.22f, 0.2f);

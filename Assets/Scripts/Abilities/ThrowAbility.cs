@@ -23,7 +23,7 @@ public class ThrowAbility : MonoBehaviour
     public bool unlocked = false;
 
     [Header("Throw")]
-    public Key hotkey = Key.T;
+    public Key hotkey = Key.E;
     [Tooltip("Seconds before he can throw again (counted from the release).")]
     public float cooldown = 3f;
     public float damage = 15f;
@@ -76,6 +76,9 @@ public class ThrowAbility : MonoBehaviour
     CanvasGroup uiGroup;
     RectTransform buttonRect;
     Vector2 buttonRest;
+    /// <summary>For AbilitySelector: the HUD button and where it rests.</summary>
+    public RectTransform HudButton => buttonRect;
+    public void SetHudRest(Vector2 p) => buttonRest = p;
     Image ringImage, cooldownImage, iconImage;
     TMP_Text cooldownText;
 
@@ -107,7 +110,11 @@ public class ThrowAbility : MonoBehaviour
         if (unlocked) return;
         unlocked = true;
         popTime = Time.unscaledTime;
-        LevelToast.Show("New ability: Bat Fang", "Press " + AbilityHUD.KeyLabel(hotkey) + " to throw it where you aim", 3f);
+        TutorialCard.Show("NEW ABILITY", "Bat Fang", new[] {
+            "A bat-winged blade he throws and catches again.",
+            "<b>R</b> or the <b>mouse wheel</b> selects it, <b>E</b> throws it toward the cursor.",
+            "It hits the first enemy in its path, stuns him for a moment and flies back. No mana; " + cooldown.ToString("0") + " s to recover.",
+            "It bites through armour from any side." });
     }
 
     // ------------------------------------------------------------------ input
@@ -130,13 +137,13 @@ public class ThrowAbility : MonoBehaviour
         {
             UpdateAimLine();
             // Esc, right-click or the key again cancel (as with the other abilities)
-            if ((kb != null && (kb.escapeKey.wasPressedThisFrame || kb[hotkey].wasPressedThisFrame)) || (mouse != null && mouse.rightButton.wasPressedThisFrame)) { CancelAim(); return; }
+            if ((kb != null && (kb.escapeKey.wasPressedThisFrame || (kb[hotkey].wasPressedThisFrame && AbilitySelector.IsSelected(this)))) || (mouse != null && mouse.rightButton.wasPressedThisFrame)) { CancelAim(); return; }
             // a click on the world (not on the HUD) throws there
             if (mouse != null && mouse.leftButton.wasPressedThisFrame && !PointerOverUI()) { CancelAim(); TryThrow(); }
             return;
         }
 
-        if (kb != null && kb[hotkey].wasPressedThisFrame) TryThrow();
+        if (kb != null && kb[hotkey].wasPressedThisFrame && AbilitySelector.IsSelected(this)) TryThrow();
     }
 
     void LateUpdate()

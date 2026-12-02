@@ -55,6 +55,10 @@ public class BossBodyAnimation : MonoBehaviour
     public event Action ArmorBreakRecovered;
 
     public bool IsDead { get; private set; }
+    /// <summary>True while a Stun holds him on the ground (he can be bitten then).</summary>
+    public bool IsStunned { get; private set; }
+    /// <summary>Keeps a stun going past its time (set while the vampire is biting him).</summary>
+    public bool HoldDown { get; set; }
     /// <summary>True for the whole armor-break sequence (falling, lying, getting up): no attacks, no flinches.</summary>
     public bool IsStaggered { get; private set; }
     /// <summary>True while an attack or a stagger is playing: he cannot start another attack.</summary>
@@ -134,6 +138,40 @@ public class BossBodyAnimation : MonoBehaviour
         StartCoroutine(Raise(armorBreakDuration, Recover));
     }
 
+    /// <summary>
+    /// Knocked down and held there: he falls like an armour break, lies still (the animation is frozen) for holdSeconds or
+    /// until EndStun, then gets up. Used for the phase stuns (the vampire bites him while he is down).
+    /// </summary>
+    public void Stun(float holdSeconds)
+    {
+        if (animator == null || IsDead || IsStaggered) return;
+        Interrupt();
+        IsStaggered = true;
+        IsStunned = true;
+        armorStarted = Time.time;
+        animator.SetBool(DownHash, true);
+        animator.SetTrigger(ArmorBreakHash);
+        busyUntil = float.MaxValue;
+        StartCoroutine(StunRoutine(holdSeconds));
+    }
+
+    /// <summary>Ends a stun early: he gets up now.</summary>
+    public void EndStun() => IsStunned = false;
+
+    IEnumerator StunRoutine(float hold)
+    {
+        float landed = armorLandDelay + 0.35f;
+        yield return new WaitForSeconds(landed);
+        animator.speed = 0f;   // lying still
+        for (float t = 0f; (t < hold || HoldDown) && IsStunned; t += Time.deltaTime) yield return null;
+        IsStunned = false;
+        animator.speed = 1f;
+        float rest = Mathf.Max(0.5f, armorBreakDuration - landed);
+        busyUntil = Time.time + rest;
+        yield return new WaitForSeconds(rest);
+        Recover();
+    }
+
     void Recover()
     {
         IsStaggered = false;
@@ -168,7 +206,9 @@ public class BossBodyAnimation : MonoBehaviour
         StopAllCoroutines();
         IsDead = false;
         IsStaggered = false;
+        IsStunned = false;
         busyUntil = 0f;
+        if (animator != null) animator.speed = 1f;
         if (animator == null) return;
         ClearTriggers();
         animator.SetBool(DeadHash, false);
@@ -206,6 +246,8 @@ public class BossBodyAnimation : MonoBehaviour
     void Interrupt()
     {
         StopAllCoroutines();
+        IsStunned = false;
+        if (animator != null) animator.speed = 1f;   // a stun freezes the animator
         ClearTriggers();
     }
 

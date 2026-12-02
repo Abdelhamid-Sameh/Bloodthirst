@@ -498,13 +498,13 @@ public class MainMenu : MonoBehaviour
             new[] { "Shift", "|Sprint (hold, uses stamina)" },
             new[] { "Mouse", "|Face the cursor" },
             new[] { "Space", "|Jump" },
-            new[] { "E", "/", "Left click", "|Bite a victim within reach" },
+            new[] { "F", "/", "Left click", "|Bite a victim within reach" },
+            new[] { "F", "|Use a lever or a note, rest in a coffin" },
             new[] { "Q", "/", "Right click", "|Attack: lunge and strike" },
-            new[] { "F", "|Rest in a coffin (checkpoint)" },
-            new[] { "1", "|Blood Leap: leap onto a human, not police  (20 mana)" },
-            new[] { "2", "|Shield: block all damage for 10 s  (30 mana)" },
-            new[] { "3", "|Shadow Bite: turn a victim, gives no blood  (50 mana)" },
-            new[] { "Esc", "|Pause" },
+            new[] { "R", "/", "Wheel", "|Switch ability" },
+            new[] { "E", "|Use the selected ability" },
+            new[] { "H", "|Show / hide the controls" },
+            new[] { "Esc", "/", "P", "|Pause" },
         };
         for (int i = 0; i < rows.Length; i++)
         {

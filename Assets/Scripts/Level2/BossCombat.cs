@@ -38,6 +38,17 @@ public class BossCombat : MonoBehaviour
     [Tooltip("Collider radius used for the vampire's swing (he is wider than an officer).")]
     public float bodyRadius = 0.55f;
 
+    [Header("Phases")]
+    [Tooltip("The fight has this many phases: each time he loses 1/phases of his health he collapses, stunned.")]
+    public int phases = 3;
+    [Tooltip("How long he stays down at the end of a phase (the window to bite him).")]
+    public float stunSeconds = 6f;
+    [Tooltip("Health the bite tears out of him.")]
+    public float biteDamage = 40f;
+    [Tooltip("Extra blood the bite gives (on top of a normal bite).")]
+    public float biteBlood = 30f;
+    public float biteMana = 40f;
+
     [Header("Flashlight burn")]
     [Tooltip("The beam (BeamLight under the flashlight). Found from ArmouredOfficerAI if empty.")]
     public Light beam;
@@ -57,6 +68,11 @@ public class BossCombat : MonoBehaviour
     public bool IsDead => body != null && body.IsDead;
     public bool InFight => ai != null && ai.Fighting;
     public bool CanBeHit => isActiveAndEnabled && !IsDead && Health > 0f;
+    /// <summary>Lying stunned at the end of a phase, and nobody biting him yet.</summary>
+    public bool CanBeBitten => CanBeHit && body != null && body.IsStunned && !beingBitten;
+
+    int phase;            // phases finished so far
+    bool beingBitten, stunPending;
 
     BossBodyAnimation body;
     ArmouredOfficerAI ai;
@@ -99,6 +115,11 @@ public class BossCombat : MonoBehaviour
         Health = maxHealth;
         Armor = maxArmor;
         defeated = false;
+        phase = 0;
+        beingBitten = stunPending = false;
+        if (body != null) body.HoldDown = false;
+        ExplosiveBarrel.ResetAll();
+        if (BossBar.Visible) { BossBar.ShowArmor(maxArmor); BossBar.SetHealth(Health); BossBar.SetArmor(Armor); }
     }
 
     void ShowBars()
@@ -106,7 +127,21 @@ public class BossCombat : MonoBehaviour
         BossBar.ShowArmor(maxArmor);
         BossBar.SetHealth(Health);
         BossBar.SetArmor(Armor);
+        if (!howToShown)
+        {
+            howToShown = true;
+            TutorialCard.Show("BOSS", "Get behind him", new[] {
+                "His armour turns every blow from the front: a spark, a clank, no damage. Strike from <b>behind</b>, or throw the <b>Bat Fang</b>.",
+                "He only sees what is in front of him. Break his line of sight and he goes looking where he last saw you: that is your way round.",
+                "Once the armour breaks, every blow lands, from any side.",
+                "Each time he loses a third of his health he collapses: press <b>F</b> to bite him for blood, mana and a deep wound.",
+                "<b>Red barrels</b> explode: punch one or hit it with the Bat Fang when he is next to it, and get clear.",
+                "Hide behind cover: it stops his shotgun. Keep out of his flashlight: it burns (the <b>Shield</b> blocks it)." });
+        }
     }
+
+    bool howToShown;
+    float nextBlockedToast;
 
     // ------------------------------------------------------------------ taking blows
 
@@ -114,6 +149,7 @@ public class BossCombat : MonoBehaviour
     public void TakeMelee(float amount, Transform attacker, Vector3 point)
     {
         if (!CanBeHit) return;
+        if (ai != null) ai.Alert();   // a blow gives the vampire away: he knows where he is now
         bool behind = attacker != null && IsBehind(attacker.position);
         if (!ArmorBroken && !behind)
         {
@@ -127,6 +163,7 @@ public class BossCombat : MonoBehaviour
     public void TakeThrow(float amount, Vector3 point)
     {
         if (!CanBeHit) return;
+        if (ai != null) ai.Alert();
         Apply(amount, ArmorBroken ? 1f : throwArmorMultiplier, point);
     }
 
@@ -150,10 +187,12 @@ public class BossCombat : MonoBehaviour
             if (ai != null) ai.PlayClank();
             if (ArmorBroken)
             {
-                LevelToast.Show("His armour breaks", "Hit him now", 2f);
+                LevelToast.Show("His armour breaks", "Every blow lands now", 2f);
                 if (body != null) body.ArmorBreak();
+                CheckPhase();
                 return;
             }
+            if (CheckPhase()) return;
             if (body != null) body.Hit();
             return;
         }
@@ -163,7 +202,82 @@ public class BossCombat : MonoBehaviour
         BossBar.SetHealth(Health);
         Spark(point, new Color(0.7f, 0.02f, 0.05f), 14);
         if (Health <= 0f) { Defeat(); return; }
+        if (CheckPhase()) return;
         if (body != null && !body.IsStaggered) body.Hit();
+    }
+
+    // ------------------------------------------------------------------ phases and the bite
+
+    /// <summary>Health crossed the next third: the phase ends, he collapses and can be bitten. True if a stun started.</summary>
+    bool CheckPhase()
+    {
+        if (phases < 2 || phase >= phases - 1) return false;
+        float threshold = maxHealth * (1f - (phase + 1f) / phases);
+        if (Health > threshold) return false;
+        phase++;
+        BossBar.SetHealth(Health);
+        if (body != null && body.IsStaggered) { stunPending = true; return true; }   // already falling (armour break): stun when he is up
+        StartStun();
+        return true;
+    }
+
+    void StartStun()
+    {
+        if (body == null || IsDead) return;
+        body.Stun(stunSeconds);
+        LevelToast.Show("He collapses", "Bite him now  (F)", 2.5f);
+    }
+
+    void LateUpdate()
+    {
+        if (stunPending && body != null && !body.IsStaggered && !IsDead) { stunPending = false; StartStun(); }
+    }
+
+    /// <summary>The vampire's teeth are in him (VampireController's bite): he stays down until it is over.</summary>
+    public void OnBiteStart()
+    {
+        beingBitten = true;
+        if (body != null) body.HoldDown = true;   // he stays down until the bite is over
+        if (ai != null) ai.Alert();
+    }
+
+    public void OnBiteEnd() { beingBitten = false; if (body != null) body.HoldDown = false; }
+
+    /// <summary>The bite lands: a deep wound, blood and mana for the vampire, and he gets up.</summary>
+    public void OnBitten()
+    {
+        beingBitten = false;
+        if (body != null) body.HoldDown = false;
+        Health = Mathf.Max(0f, Health - biteDamage);
+        BossBar.SetHealth(Health);
+        Spark(transform.position + Vector3.up * 0.4f, new Color(0.7f, 0.02f, 0.05f), 30);
+        if (blood != null) blood.Feed(biteBlood);
+        if (VampireMana.Instance != null) VampireMana.Instance.Add(biteMana);
+        if (Health <= 0f) { Defeat(); return; }
+        if (body != null) body.EndStun();
+    }
+
+    /// <summary>A fuel barrel went off next to him: the blast hits his armour from any side, and knocks him down once it is gone.</summary>
+    public void TakeExplosion(float amount, Vector3 point)
+    {
+        if (!CanBeHit) return;
+        if (ai != null) ai.Alert();
+        if (!ArmorBroken)
+        {
+            Armor = Mathf.Max(0f, Armor - amount);
+            Health = Mathf.Max(1f, Health - amount * bleedThrough);
+            BossBar.SetArmor(Armor);
+            BossBar.SetHealth(Health);
+            Spark(point, new Color(1f, 0.6f, 0.2f), 30);
+            if (ai != null) ai.PlayClank();
+            if (ArmorBroken) { LevelToast.Show("His armour breaks", "Every blow lands now", 2f); if (body != null) body.ArmorBreak(); CheckPhase(); return; }
+            if (!CheckPhase() && body != null) body.Hit();
+            return;
+        }
+        Health = Mathf.Max(0f, Health - amount);
+        BossBar.SetHealth(Health);
+        if (Health <= 0f) { Defeat(); return; }
+        if (!CheckPhase() && body != null && !body.IsStaggered) body.ArmorBreak();   // blown off his feet
     }
 
     void Deflect(Vector3 point)
@@ -171,6 +285,11 @@ public class BossCombat : MonoBehaviour
         Spark(point, new Color(1f, 0.85f, 0.5f), 10);
         if (ai != null) ai.PlayClank();
         BossBar.FlashArmor();
+        if (Time.time >= nextBlockedToast)
+        {
+            nextBlockedToast = Time.time + 6f;
+            LevelToast.Show("Blocked by his armour", "Strike from behind, or throw the Bat Fang", 1.6f);
+        }
     }
 
     void Defeat()
@@ -188,7 +307,7 @@ public class BossCombat : MonoBehaviour
     {
         if (cone != null) UpdateCone();
         if (vampire == null || blood == null || beam == null) return;
-        bool burning = InFight && !IsDead && beam.enabled && beam.gameObject.activeInHierarchy && !vampire.IsDead
+        bool burning = InFight && !IsDead && !(body != null && body.IsStaggered) && beam.enabled && beam.gameObject.activeInHierarchy && !vampire.IsDead
                        && !GameState.Paused && !ShieldAbility.Active && InBeam();
         if (!burning) return;
         LightExposure.externalBurnUntil = Time.time + 0.2f;   // smoke, embers and the hot blood wing
@@ -238,7 +357,7 @@ public class BossCombat : MonoBehaviour
 
     void UpdateCone()
     {
-        bool on = InFight && !IsDead && beam != null && beam.enabled && beam.gameObject.activeInHierarchy;
+        bool on = InFight && !IsDead && !(body != null && body.IsStaggered) && beam != null && beam.enabled && beam.gameObject.activeInHierarchy;
         cone.enabled = on;
         if (!on) return;
         Vector3 origin = beam.transform.position; origin.y = transform.position.y + 0.04f;

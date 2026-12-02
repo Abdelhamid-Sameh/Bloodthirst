@@ -48,6 +48,12 @@ public class VampireMana : MonoBehaviour
         Current = Mathf.Min(maxMana, Current + manaPerHit);
     }
 
+    /// <summary>Adds mana (biting the Armoured Officer while he is down).</summary>
+    public void Add(float amount)
+    {
+        if (amount > 0f && !controller.IsDead) Current = Mathf.Min(maxMana, Current + amount);
+    }
+
     public static bool CanAfford(float cost) => Instance == null || Instance.Current >= cost - 0.001f;
 
     /// <summary>Spends the cost if there is enough mana; otherwise raises NotEnough and returns false.</summary>

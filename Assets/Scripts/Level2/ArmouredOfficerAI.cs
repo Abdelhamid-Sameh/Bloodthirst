@@ -3,17 +3,19 @@ using UnityEngine;
 using UnityEngine.AI;
 
 /// <summary>
-/// Room 3: the Armoured Officer's brain (the body and its animations are Sohaila's BossBodyAnimation;
-/// his health, armour and the flashlight burn are Ali's combat).
+/// Room 3: the Armoured Officer's brain (the body and its animations are BossBodyAnimation; health, armour, phases and the
+/// flashlight burn are BossCombat).
 ///
-/// Starts on BossIntro.onFightStart. He walks slowly at the vampire, sweeping his flashlight from side to side.
-///  - In shotgun range he stops and aims for a moment (the tell: dodge sideways now), then fires.
-///    Point blank (closeRange) kills; the damage falls off to farDamage at farRange. Every shot is followed
-///    by the pump, and after shellsPerReload shots he stops to reload (the opening).
-///  - Close up he bashes with the stock: bashDamage and a knockback.
-/// Hit / ArmorBreak (Ali) interrupt him: he waits until the body is free again.
-/// When the boss falls (Level2Director.onBossDefeated) he dies and stops. ResetForRespawn (CP_3b_Boss.onRespawnHere)
-/// puts him back where he stepped out of the garage and the fight starts over.
+/// He only knows where the vampire is when he SEES him: inside his field of view (viewAngle), in range, with nothing solid
+/// in between, or very close behind him (hearRange). Hitting him also gives the vampire away (Alert).
+///  - Seeing him: he turns toward him (slowly, turnSpeed) and walks at him. In shotgun range, with a clear line, he stops
+///    and aims for aimTime (the tell: move sideways), then fires. Close up he bashes with the stock (bashDamage, knockback).
+///    After shellsPerReload shots he reloads (the opening).
+///  - Lost him (out of sight for loseSightAfter seconds): he walks to where he last saw him and looks around there,
+///    sweeping his flashlight, until he sees him again. That is the moment to get behind him.
+/// The shotgun is stopped by anything solid between them (a bin, a crate, sandbags): it is aimed at the vampire's waist.
+/// A flinch, an armour break or a stun (BossBodyAnimation busy) interrupts him. When the boss falls (onBossDefeated) he
+/// dies and stops. ResetForRespawn (CP_3b_Boss.onRespawnHere) puts him back at the garage and the fight starts over.
 /// </summary>
 [RequireComponent(typeof(BossBodyAnimation))]
 public class ArmouredOfficerAI : MonoBehaviour
@@ -21,12 +23,20 @@ public class ArmouredOfficerAI : MonoBehaviour
     [Header("Moving")]
     public float walkSpeed = 1.4f;
     [Tooltip("Degrees per second he can turn: slow and heavy, so the vampire can get round him.")]
-    public float turnSpeed = 90f;
-    [Tooltip("How far the flashlight sweeps either side while he walks (degrees).")]
-    public float sweepAngle = 20f;
-    public float sweepSpeed = 1.2f;
+    public float turnSpeed = 75f;
     [Tooltip("Where he stands when the fight starts over after the vampire died (where he stepped out of the garage).")]
     public Vector3 fightStart = new Vector3(82.5f, 0f, 15f);
+
+    [Header("Seeing")]
+    [Tooltip("Width of his field of view (degrees). Outside it he does not see the vampire.")]
+    public float viewAngle = 120f;
+    public float sightRange = 30f;
+    [Tooltip("He notices the vampire this close whatever the direction (footsteps, breath).")]
+    public float hearRange = 1.6f;
+    [Tooltip("Seconds out of sight before he loses him and goes looking.")]
+    public float loseSightAfter = 2f;
+    [Tooltip("How far he sweeps his flashlight either side while searching (degrees).")]
+    public float searchSweep = 70f;
 
     [Header("Shotgun")]
     public float fireRange = 12f;
@@ -36,16 +46,20 @@ public class ArmouredOfficerAI : MonoBehaviour
     public int shellsPerReload = 4;
     [Tooltip("The blast hits whatever is within this many degrees of where he points.")]
     public float spread = 12f;
-    [Tooltip("Closer than this the blast kills (it takes all his blood).")]
+    [Tooltip("Closer than this the blast does closeDamage.")]
     public float closeRange = 4f;
+    [Tooltip("Damage point blank (the vampire has 100 blood).")]
+    public float closeDamage = 40f;
     public float farRange = 10f;
     [Tooltip("Damage at farRange and beyond.")]
-    public float farDamage = 15f;
+    public float farDamage = 10f;
+    [Tooltip("Height on the vampire the shot is aimed at: cover taller than this (bins, crates, sandbags) stops it.")]
+    public float aimHeight = 0.8f;
 
     [Header("Bash")]
     public float bashRange = 2.2f;
     public float bashCooldown = 3f;
-    public float bashDamage = 25f;
+    public float bashDamage = 15f;
     public float knockback = 3f;
 
     [Header("Sounds")]
@@ -61,6 +75,8 @@ public class ArmouredOfficerAI : MonoBehaviour
     public Light beam;
 
     public bool Fighting { get; private set; }
+    /// <summary>He can see the vampire right now (or lost him less than loseSightAfter ago).</summary>
+    public bool Tracking { get; private set; }
 
     BossBodyAnimation body;
     NavMeshAgent agent;
@@ -69,8 +85,9 @@ public class ArmouredOfficerAI : MonoBehaviour
     AudioSource sfx, steps;
     Light flash;
     int shells;
-    float nextShot, nextBash, sweepClock;
-    bool aiming;
+    float nextShot, nextBash, lastSeenTime = -99f, searchClock;
+    Vector3 lastSeenAt;
+    bool aiming, hasLastSeen;
 
     void Awake()
     {
@@ -111,7 +128,7 @@ public class ArmouredOfficerAI : MonoBehaviour
         return s;
     }
 
-    /// <summary>The intro is over: the fight is on.</summary>
+    /// <summary>The intro is over: the fight is on (he has just seen the vampire).</summary>
     public void Begin()
     {
         if (Fighting || body.IsDead) return;
@@ -122,6 +139,7 @@ public class ArmouredOfficerAI : MonoBehaviour
         if (agent != null) { agent.enabled = true; agent.Warp(transform.position); }
         if (flashlightClick != null) sfx.PlayOneShot(flashlightClick, volume);
         if (beam != null) beam.enabled = true;
+        if (vampire != null) Spot();
     }
 
     /// <summary>The vampire died in the fight and gets up at CP_3b_Boss: back to the start of the fight.</summary>
@@ -144,7 +162,13 @@ public class ArmouredOfficerAI : MonoBehaviour
         Begin();
     }
 
-    /// <summary>For Ali's combat: the clank of a blow landing on the armour.</summary>
+    /// <summary>Something gave the vampire away (a blow, a bite, an explosion): he knows where he is now.</summary>
+    public void Alert()
+    {
+        if (vampire != null && Fighting) Spot();
+    }
+
+    /// <summary>For BossCombat: the clank of a blow landing on the armour.</summary>
     public void PlayClank()
     {
         if (armourClank != null) sfx.PlayOneShot(armourClank, volume);
@@ -160,43 +184,120 @@ public class ArmouredOfficerAI : MonoBehaviour
     void StopAll()
     {
         Fighting = false;
+        Tracking = false;
         aiming = false;
+        hasLastSeen = false;
         StopAllCoroutines();
-        Walk(false);
+        Walk(false, transform.position);
     }
+
+    // ------------------------------------------------------------------ seeing
+
+    void Spot()
+    {
+        lastSeenAt = vampire.transform.position;
+        lastSeenTime = Time.time;
+        hasLastSeen = true;
+    }
+
+    /// <summary>Is the vampire in front of him, in range, with nothing solid between his eyes and the vampire?</summary>
+    bool CanSee()
+    {
+        Vector3 to = Flat(vampire.transform.position - transform.position);
+        float d = to.magnitude;
+        if (d <= hearRange) return true;
+        if (d > sightRange || Vector3.Angle(transform.forward, to) > viewAngle * 0.5f) return false;
+        return Clear(transform.position + Vector3.up * 1.7f, vampire.transform.position + Vector3.up * 1.2f);
+    }
+
+    // nothing solid between two points (people and the two of them do not count)
+    bool Clear(Vector3 from, Vector3 to)
+    {
+        Vector3 dir = to - from;
+        float d = dir.magnitude;
+        if (d < 0.01f) return true;
+        foreach (RaycastHit h in Physics.RaycastAll(from, dir / d, d, ~0, QueryTriggerInteraction.Ignore))
+        {
+            Transform t = h.collider.transform;
+            if (t.IsChildOf(transform) || t.IsChildOf(vampire.transform)) continue;
+            if (h.collider.GetComponentInParent<PoliceAI>() != null || h.collider.GetComponentInParent<HumanAI>() != null) continue;
+            return false;
+        }
+        return true;
+    }
+
+    /// <summary>A clear shot: from his gun to the vampire's waist, so cover he stands behind stops it.</summary>
+    bool ClearShot()
+    {
+        return Clear(transform.position + Vector3.up * 1.4f + transform.forward * 0.6f, vampire.transform.position + Vector3.up * aimHeight);
+    }
+
+    // ------------------------------------------------------------------ thinking
 
     void Update()
     {
         if (!Fighting || vampire == null) return;
         if (body.IsDead) { StopAll(); return; }
-        if (vampire.IsDead || body.IsBusy) { Walk(false); return; }   // he waits out a flinch, an armour break or his own attack
+        if (vampire.IsDead || body.IsBusy) { Walk(false, transform.position); return; }   // a flinch, an armour break, a stun, or his own attack
         if (aiming) return;
+
+        bool sees = CanSee();
+        if (sees) Spot();
+        Tracking = hasLastSeen && Time.time - lastSeenTime < loseSightAfter;
+
+        if (Tracking) Hunt(sees);
+        else Search();
+    }
+
+    void Hunt(bool sees)
+    {
+        if (shells <= 0) { Walk(false, transform.position); body.Reload(); return; }
 
         Vector3 to = Flat(vampire.transform.position - transform.position);
         float distance = to.magnitude;
         float facing = Vector3.Angle(transform.forward, to);
 
-        if (shells <= 0) { Walk(false); body.Reload(); return; }
-
-        if (distance <= bashRange)
+        if (sees && distance <= bashRange)
         {
-            Walk(false);
-            Turn(to, 0f);
+            Walk(false, transform.position);
+            Turn(to);
             if (Time.time >= nextBash && facing < 30f && body.Bash()) nextBash = Time.time + bashCooldown;
             return;
         }
 
-        if (distance <= fireRange && Time.time >= nextShot && facing < 30f && ClearShot())
+        if (sees && distance <= fireRange && Time.time >= nextShot && facing < 25f && ClearShot())
         {
-            Walk(false);
+            Walk(false, transform.position);
             StartCoroutine(AimAndFire());
             return;
         }
 
-        // advance, the flashlight sweeping the yard
-        sweepClock += Time.deltaTime * sweepSpeed;
-        Turn(to, Mathf.Sin(sweepClock) * sweepAngle);
-        Walk(true);
+        // close in on him (or on where he just vanished), turning toward him as he goes
+        Walk(distance > bashRange * 0.8f, sees ? vampire.transform.position : lastSeenAt);
+        Turn(sees ? to : Flat(lastSeenAt - transform.position));
+    }
+
+    // lost him: walk to where he was last seen, then stand there sweeping the flashlight
+    void Search()
+    {
+        if (!hasLastSeen) { Walk(false, transform.position); LookAround(); return; }
+        Vector3 to = Flat(lastSeenAt - transform.position);
+        if (to.magnitude > 1.2f)
+        {
+            Walk(true, lastSeenAt);
+            FaceWalk();
+            return;
+        }
+        Walk(false, transform.position);
+        LookAround();
+    }
+
+    // turns slowly left and right around where he stands
+    void LookAround()
+    {
+        searchClock += Time.deltaTime;
+        float yawSpeed = Mathf.Cos(searchClock * 0.9f) * searchSweep * 0.9f;   // degrees per second: a slow sweep of about +-searchSweep
+        transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y + Mathf.Clamp(yawSpeed, -turnSpeed, turnSpeed) * Time.deltaTime, 0f);
     }
 
     IEnumerator AimAndFire()
@@ -205,42 +306,40 @@ public class ArmouredOfficerAI : MonoBehaviour
         for (float t = 0f; t < aimTime; t += Time.deltaTime)
         {
             if (body.IsBusy || vampire.IsDead) { aiming = false; yield break; }   // knocked out of his aim
-            Turn(Flat(vampire.transform.position - transform.position), 0f, 0.6f);
+            if (CanSee()) { Spot(); Turn(Flat(vampire.transform.position - transform.position), 0.6f); }
             yield return null;
         }
         if (body.Fire()) { nextShot = Time.time + fireInterval; shells--; }
         aiming = false;
     }
 
-    void Turn(Vector3 to, float offset, float speedScale = 1f)
+    void Turn(Vector3 to, float speedScale = 1f)
     {
         if (to.sqrMagnitude < 0.0001f) return;
-        Quaternion want = Quaternion.LookRotation(to) * Quaternion.Euler(0f, offset, 0f);
-        transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnSpeed * speedScale * Time.deltaTime);
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), turnSpeed * speedScale * Time.deltaTime);
     }
 
-    void Walk(bool on)
+    // face the way he is walking (searching: he looks ahead, not back over his shoulder)
+    void FaceWalk()
+    {
+        if (agent != null && agent.enabled && agent.isOnNavMesh && agent.desiredVelocity.sqrMagnitude > 0.01f) Turn(Flat(agent.desiredVelocity));
+    }
+
+    void Walk(bool on, Vector3 destination)
     {
         body.SetSpeed(on ? walkSpeed : 0f);
         if (agent != null && agent.enabled && agent.isOnNavMesh)
         {
             agent.isStopped = !on;
-            if (on) agent.SetDestination(vampire.transform.position);
+            if (on) agent.SetDestination(destination);
             else agent.velocity = Vector3.zero;
         }
-        else if (on) transform.position += transform.forward * walkSpeed * Time.deltaTime;   // shortcut: no NavMesh under him, walks straight
+        else if (on) transform.position += Flat(destination - transform.position).normalized * walkSpeed * Time.deltaTime;   // shortcut: no NavMesh under him, walks straight
         if (on && stepsLoop != null && !steps.isPlaying) steps.Play();
         else if (!on && steps.isPlaying) steps.Stop();
     }
 
-    // nothing solid between his gun and the vampire
-    bool ClearShot()
-    {
-        Vector3 from = transform.position + Vector3.up * 1.4f + transform.forward * 0.8f;
-        Vector3 at = vampire.transform.position + Vector3.up * 1f;
-        if (!Physics.Linecast(from, at, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore)) return true;
-        return hit.transform.IsChildOf(vampire.transform);
-    }
+    // ------------------------------------------------------------------ hurting the vampire
 
     void OnFired()
     {
@@ -250,9 +349,8 @@ public class ArmouredOfficerAI : MonoBehaviour
 
         Vector3 to = Flat(vampire.transform.position - transform.position);
         float distance = to.magnitude;
-        if (vampire.IsDead || distance > fireRange || Vector3.Angle(transform.forward, to) > spread || !ClearShot()) return;
-        float lethal = blood != null ? blood.maxBlood : 100f;
-        Hurt(Mathf.Lerp(lethal, farDamage, Mathf.InverseLerp(closeRange, farRange, distance)));
+        if (vampire.IsDead || distance > fireRange || Vector3.Angle(transform.forward, to) > spread || !ClearShot()) return;   // missed, or the cover took it
+        Hurt(Mathf.Lerp(closeDamage, farDamage, Mathf.InverseLerp(closeRange, farRange, distance)));
     }
 
     void OnBashImpact()
@@ -324,7 +422,11 @@ public class ArmouredOfficerAI : MonoBehaviour
         Gizmos.color = new Color(1f, 0.4f, 0.2f);
         Gizmos.DrawWireSphere(transform.position, fireRange);
         Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(transform.position, closeRange);
         Gizmos.DrawWireSphere(transform.position, bashRange);
+        Gizmos.color = Color.yellow;
+        Vector3 l = Quaternion.Euler(0f, -viewAngle * 0.5f, 0f) * transform.forward, r = Quaternion.Euler(0f, viewAngle * 0.5f, 0f) * transform.forward;
+        Gizmos.DrawRay(transform.position + Vector3.up, l * sightRange);
+        Gizmos.DrawRay(transform.position + Vector3.up, r * sightRange);
+        if (hasLastSeen) Gizmos.DrawWireSphere(lastSeenAt, 0.5f);
     }
 }

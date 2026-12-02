@@ -19,7 +19,7 @@ public class ShieldAbility : MonoBehaviour
 {
     [Header("Ability")]
     [Tooltip("Key that raises the shield (the button at the bottom right does the same).")]
-    public Key hotkey = Key.Digit2;
+    public Key hotkey = Key.E;
     [Tooltip("Seconds the shield lasts.")]
     public float duration = 10f;
     [Tooltip("Seconds before it can be used again (counted from when the shield ends).")]
@@ -74,6 +74,9 @@ public static bool Absorb()
     Image iconImage;
     RectTransform buttonRect;
     Vector2 buttonRest;
+    /// <summary>For AbilitySelector: the HUD button and where it rests.</summary>
+    public RectTransform HudButton => buttonRect;
+    public void SetHudRest(Vector2 p) => buttonRest = p;
     float shakeUntil;
 
     // ------------------------------------------------------------------ lifecycle
@@ -121,7 +124,7 @@ void OnDestroy()
 
         if (IntroCutscene.Playing || GameState.Paused || controller.IsDead || !uiShown) return;
         Keyboard kb = Keyboard.current;
-        if (kb != null && kb[hotkey].wasPressedThisFrame) Activate();
+        if (kb != null && kb[hotkey].wasPressedThisFrame && AbilitySelector.IsSelected(this)) Activate();
     }
 
     /// <summary>Raises the shield (called by the button and the hotkey).</summary>

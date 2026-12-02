@@ -26,6 +26,9 @@ public class LightExposure : MonoBehaviour
     public static Light sun;
     /// <summary>The sun is over the walls: no shade anywhere.</summary>
     public static bool sunBurnsEverywhere;
+    /// <summary>Another light source is burning him right now (the Armoured Officer's flashlight): shows the smoke and the hot wing
+    /// until this time. That source deals its own damage, so the blood drain is not raised for it.</summary>
+    public static float externalBurnUntil;
 
     VampireController controller;
     VampireBlood blood;
@@ -55,12 +58,13 @@ public class LightExposure : MonoBehaviour
         Exposed = exposure >= 1f || (Exposed && exposure > 0f);
         if (blood != null) blood.drainMultiplier = Exposed ? drainMultiplier : 1f;
 
-        var e1 = smoke.emission; e1.rateOverTime = Exposed ? 34f : 0f;
-        var e2 = embers.emission; e2.rateOverTime = Exposed ? 10f : 0f;
+        bool smoking = Exposed || Time.time < externalBurnUntil;
+        var e1 = smoke.emission; e1.rateOverTime = smoking ? 34f : 0f;
+        var e2 = embers.emission; e2.rateOverTime = smoking ? 10f : 0f;
 
         float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 7f);
         if (hotWing == null) hotWing = FindHealthWing();
-        if (hotWing != null) hotWing.color = Exposed ? Color.Lerp(Color.white, new Color(1f, 0.65f, 0.25f), 0.35f + 0.45f * pulse) : Color.white;
+        if (hotWing != null) hotWing.color = smoking ? Color.Lerp(Color.white, new Color(1f, 0.65f, 0.25f), 0.35f + 0.45f * pulse) : Color.white;
     }
 
     /// <summary>Is any lamp strong enough at his position, with nothing solid in between?</summary>
