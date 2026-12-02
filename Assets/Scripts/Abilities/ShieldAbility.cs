@@ -99,7 +99,7 @@ void OnDestroy()
 
     void Update()
     {
-        if (!uiShown && !controller.IsBusy && !controller.IsDead && !IntroCutscene.Playing && Time.timeSinceLevelLoad > 2f) uiShown = true;
+        if (!uiShown && !controller.IsDead && !IntroCutscene.Playing && Time.timeSinceLevelLoad > 2f) uiShown = true;
 
         if (!GameState.Paused)
         {

@@ -78,7 +78,7 @@ public class ThrallAI : MonoBehaviour
     float nextScan, repathTimer, nextAttackTime, nextShotTime, nextHitAnimTime, staggerUntil, tracerHideTime;
     float shootInterval = 1.2f, shootDamage = 10f, hitChance = 0.6f;
     bool aiming;
-    bool hasHit, hasShoot, hasAimingParam;
+    bool hasHit, hasShoot, hasAimingParam, hasBlockingParam;
     int attackTrigger;                       // hash of the "Punch" (or "Attack") trigger, 0 = none
     LineRenderer tracer;
     AudioSource audioSource;
@@ -92,6 +92,7 @@ public class ThrallAI : MonoBehaviour
     static readonly int AimingHash = Animator.StringToHash("Aiming");
     static readonly int ShootHash = Animator.StringToHash("Shoot");
     static readonly int HitHash = Animator.StringToHash("Hit");
+    static readonly int BlockingHash = Animator.StringToHash("Blocking");
 
     public bool IsAlive => alive;
     /// <summary>Seconds left before the spell wears off.</summary>
@@ -177,9 +178,17 @@ void Init(Transform vampireTransform)
             hasHit = HasParameter("Hit", AnimatorControllerParameterType.Trigger);
             hasShoot = HasParameter("Shoot", AnimatorControllerParameterType.Trigger);
             hasAimingParam = HasParameter("Aiming", AnimatorControllerParameterType.Bool);
+            hasBlockingParam = HasParameter("Blocking", AnimatorControllerParameterType.Bool);
+            // His own AI is switched off now, and it was the only thing that ever lowered these: clear them or he
+            // freezes in whatever he was doing when he was turned (guard up, burst-in run).
+            if (hasBlockingParam) animator.SetBool(BlockingHash, false);
+            if (HasParameter("BurstIn", AnimatorControllerParameterType.Bool)) animator.SetBool("BurstIn", false);
             if (HasParameter("Punch", AnimatorControllerParameterType.Trigger)) attackTrigger = Animator.StringToHash("Punch");
             else if (HasParameter("Attack", AnimatorControllerParameterType.Trigger)) attackTrigger = Animator.StringToHash("Attack");
         }
+
+        OfficerBurstInAnimation burst = GetComponent<OfficerBurstInAnimation>();
+        if (burst != null) burst.End();
 
         SetTinted(true);
     }
@@ -360,7 +369,7 @@ IEnumerator MeleeRoutine(PoliceAI victim)
         yield return new WaitForSeconds(meleeHitDelay);
         if (!alive || victim == null || !victim.CanBeHit) yield break;
         if (FlatDistance(transform.position, victim.transform.position) > meleeRange + 0.8f) yield break;
-        victim.TakeHit(meleeDamage, transform);
+        victim.TakeHit(meleeDamage, transform, true);   // a thrall's blows smash through a raised shield
     }
 
 
@@ -404,7 +413,7 @@ IEnumerator MeleeRoutine(PoliceAI victim)
         Vector3 aim = EnemyChest;
         bool hit = Random.value <= hitChance;
         Vector3 end = hit ? aim : aim + Random.onUnitSphere * 0.8f;
-        if (hit) target.TakeHit(shootDamage, transform);
+        if (hit) target.TakeHit(shootDamage, transform, true);
 
         if (tracer != null)
         {
@@ -459,6 +468,7 @@ IEnumerator MeleeRoutine(PoliceAI victim)
         float speed = agent != null && agent.enabled && agent.isOnNavMesh ? agent.velocity.magnitude : 0f;
         animator.SetFloat(SpeedHash, speed, 0.1f, Time.deltaTime);
         if (hasAimingParam) animator.SetBool(AimingHash, aiming);
+        if (hasBlockingParam) animator.SetBool(BlockingHash, false);   // a thrall never stands behind a guard
     }
 
     static float FlatDistance(Vector3 a, Vector3 b)

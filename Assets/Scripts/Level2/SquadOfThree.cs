@@ -100,6 +100,24 @@ public class SquadOfThree : MonoBehaviour
         }
     }
 
+    [Tooltip("How far past the door (into the room) each officer walks before he starts fighting.")]
+    public float exitDistance = 3f;
+
+    /// <summary>Just outside the door on the room side, keeping each officer's spread so they do not bunch up.</summary>
+    Vector3 ExitPoint(Transform spawn)
+    {
+        Vector3 forward = spawn.forward;
+        forward.y = 0f;
+        forward = forward.sqrMagnitude > 0.001f ? forward.normalized : Vector3.forward;
+        Vector3 door = squadDoor != null ? squadDoor.transform.position : spawn.position;
+        door.y = spawn.position.y;
+        Vector3 side = spawn.position - door;
+        side -= Vector3.Project(side, forward);
+        Vector3 point = door + side * 0.8f + forward * exitDistance;
+        if (UnityEngine.AI.NavMesh.SamplePosition(point, out UnityEngine.AI.NavMeshHit hit, 2f, UnityEngine.AI.NavMesh.AllAreas)) point = hit.position;
+        return point;
+    }
+
     Transform SpawnFor(int i) => spawnPoints != null && i < spawnPoints.Length && spawnPoints[i] != null ? spawnPoints[i] : transform;
 
     IEnumerator BurstRoutine()
@@ -119,6 +137,7 @@ public class SquadOfThree : MonoBehaviour
             officer.moveSpeed = burstSpeed;
             officer.gameObject.SetActive(true);
             officer.Engage();   // he does not wait to see the vampire move: he is already after him
+            officer.ExitThrough(ExitPoint(spawn));   // out through the door first: no shooting from behind it
             StartCoroutine(BurstRun(officer));
             yield return new WaitForSeconds(officerGap);
         }

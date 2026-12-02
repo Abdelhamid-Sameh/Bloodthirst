@@ -284,6 +284,22 @@ public class PoliceAI : MonoBehaviour
             return;
         }
 
+        // Bursting in through a door: he walks right out of it first and only fights once he is out in the open,
+        // so nobody shoots from the dark behind a gate (SquadOfThree.ExitThrough).
+        if (exiting)
+        {
+            if (Time.time >= exitUntil || FlatDistance(transform.position, exitPoint) < 0.8f || !agent.enabled || !agent.isOnNavMesh) exiting = false;
+            else
+            {
+                ReleaseFireToken();
+                currentState = State.Moving;
+                agent.isStopped = false;
+                if (!agent.hasPath || (agent.destination - exitPoint).sqrMagnitude > 0.25f) agent.SetDestination(exitPoint);
+                lastVampirePos = vampire.position;
+                return;
+            }
+        }
+
         // Locked in his cell: the watch officer keeps calm and holds fire until the vampire is out.
         if (VampireInHoldFireZone())
         {
@@ -711,6 +727,7 @@ public class PoliceAI : MonoBehaviour
     /// </summary>
     public void RestoreFromCheckpoint(Vector3 position, Quaternion rotation, float savedHealth)
     {
+        exiting = false;
         StopAllCoroutines();
         IsThrall = false;
         enabled = true;
@@ -751,12 +768,16 @@ public class PoliceAI : MonoBehaviour
 
     
 /// <summary>Called when the vampire hits this officer in a fight. Wears his health down (enough blows kill him), staggers him and shoves him back.</summary>
-public void TakeHit(float amount, Transform attacker)
+public void TakeHit(float amount, Transform attacker) => TakeHit(amount, attacker, false);
+
+    /// <summary>A blow. breaksGuard: it goes straight through a raised shield and knocks the guard down (a thrall's blows).</summary>
+    public void TakeHit(float amount, Transform attacker, bool breaksGuard)
     {
         if (currentState == State.Dead || currentState == State.Captured) return;
         if (health < 0f) health = maxHealth;
 
         // Enough blows kill him - but a beaten corpse gives no blood, only a bite does.
+        if (breaksGuard) blockUntil = 0f;   // the guard is smashed aside
         if (enableMelee && Time.time < blockUntil)
         {
             amount *= blockedDamageMultiplier;   // the shield soaks most of the blow
@@ -875,6 +896,21 @@ if (enableMelee && Time.time < blockUntil) return; // guard up: the blow does no
 
 
     /// <summary>Makes the officer fight the vampire right now, without waiting to see him move (a squad bursting through a door does not wait).</summary>
+    bool exiting;
+    Vector3 exitPoint;
+    float exitUntil;
+
+    /// <summary>True while he is still walking out through the door he came in by (he does not shoot yet).</summary>
+    public bool IsExiting => exiting;
+
+    /// <summary>Walk out to this point first (through a door) and only then fight. Gives up after timeout seconds.</summary>
+    public void ExitThrough(Vector3 point, float timeout = 6f)
+    {
+        exiting = true;
+        exitPoint = point;
+        exitUntil = Time.time + timeout;
+    }
+
     public void Engage()
     {
         engaged = true;

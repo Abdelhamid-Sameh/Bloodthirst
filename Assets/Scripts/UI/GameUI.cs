@@ -18,7 +18,7 @@ public class GameUI : MonoBehaviour
     [Header("Controls card (tutorial)")]
     public CanvasGroup controlsCard;
     [Tooltip("Seconds the card stays fully visible.")]
-    public float cardHoldTime = 8f;
+    public float cardHoldTime = 5f;
     public float cardFadeInTime = 0.6f;
     public float cardFadeOutTime = 1.5f;
 
@@ -34,7 +34,16 @@ public class GameUI : MonoBehaviour
     public Button restartButton;
     public Button quitButton;
 
+    [Tooltip("Key that shows / hides the controls card at any time.")]
+    public Key controlsKey = Key.H;
+    [Tooltip("Rows shown only once their ability is unlocked (Row_Throw: the Bat Fang).")]
+    public GameObject throwRow;
+
     bool cardShown;
+    bool cardOpen;        // shown by the player with H
+    Coroutine cardRoutine;
+    CanvasGroup hint;     // the small "H  Controls" chip left on screen once the card has faded
+    ThrowAbility throwAbility;
 
     void Awake()
     {
@@ -48,6 +57,8 @@ public class GameUI : MonoBehaviour
         if (resumeButton != null) resumeButton.onClick.AddListener(() => SetPaused(false));
         if (restartButton != null) restartButton.onClick.AddListener(Restart);
         if (quitButton != null) quitButton.onClick.AddListener(Quit);
+        if (throwRow == null && controlsCard != null) { Transform r = controlsCard.transform.Find("Row_Throw"); if (r != null) throwRow = r.gameObject; }
+        BuildHint();
     }
 
     void OnEnable()
@@ -71,7 +82,26 @@ public class GameUI : MonoBehaviour
     {
         if (cardShown || controlsCard == null) return;
         cardShown = true;
-        StartCoroutine(ControlsCardRoutine());
+        RefreshRows();
+        cardRoutine = StartCoroutine(ControlsCardRoutine());
+    }
+
+    /// <summary>H: open or close the controls card.</summary>
+    public void ToggleControlsCard()
+    {
+        if (controlsCard == null) return;
+        cardShown = true;
+        if (cardRoutine != null) { StopCoroutine(cardRoutine); cardRoutine = null; }
+        cardOpen = controlsCard.alpha < 0.5f;
+        if (cardOpen) RefreshRows();
+        cardRoutine = StartCoroutine(Fade(controlsCard, cardOpen ? 1f : 0f, cardOpen ? 0.2f : 0.25f));
+    }
+
+    // abilities that are still locked are not listed
+    void RefreshRows()
+    {
+        if (throwAbility == null && vampire != null) throwAbility = vampire.GetComponent<ThrowAbility>();
+        if (throwRow != null) throwRow.SetActive(throwAbility != null && throwAbility.IsUnlocked);
     }
 
     IEnumerator ControlsCardRoutine()
@@ -102,7 +132,15 @@ public class GameUI : MonoBehaviour
     {
         Keyboard kb = Keyboard.current;
         if (kb != null && (kb.escapeKey.wasPressedThisFrame || kb.pKey.wasPressedThisFrame)) SetPaused(!GameState.Paused);
+        if (kb != null && !GameState.Paused && kb[controlsKey].wasPressedThisFrame) ToggleControlsCard();
         UpdatePrompt();
+        if (controlsCard != null && controlsCard.alpha > 0f) RefreshRows();   // a row appears as soon as its ability unlocks
+        // the chip appears once the card has been seen and is closed
+        if (hint != null)
+        {
+            bool show = cardShown && controlsCard != null && controlsCard.alpha < 0.05f && !GameState.Paused;
+            hint.alpha = Mathf.MoveTowards(hint.alpha, show ? 1f : 0f, Time.unscaledDeltaTime * 3f);
+        }
     }
 
     void UpdatePrompt()
@@ -156,6 +194,35 @@ public class GameUI : MonoBehaviour
 #else
         Application.Quit();
 #endif
+    }
+
+    // a small dark chip at the bottom left: [H] Controls
+    void BuildHint()
+    {
+        if (controlsCard == null) return;
+        var chip = new GameObject("ControlsHint", typeof(RectTransform));
+        chip.transform.SetParent(controlsCard.transform.parent, false);
+        var rt = (RectTransform)chip.transform;
+        rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.zero;
+        rt.anchoredPosition = new Vector2(32f, 32f);
+        var bg = chip.AddComponent<Image>();
+        bg.sprite = AbilityHUD.Rounded();
+        bg.type = Image.Type.Sliced;
+        bg.color = new Color(0.03f, 0.03f, 0.04f, 0.75f);
+        bg.raycastTarget = false;
+        var row = chip.AddComponent<HorizontalLayoutGroup>();
+        row.padding = new RectOffset(10, 14, 6, 6);
+        row.spacing = 10f;
+        row.childAlignment = TextAnchor.MiddleLeft;
+        row.childControlWidth = row.childControlHeight = true;
+        row.childForceExpandWidth = row.childForceExpandHeight = false;
+        var fit = chip.AddComponent<ContentSizeFitter>();
+        fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        AbilityHUD.KeyCap(chip.transform, AbilityHUD.KeyLabel(controlsKey));
+        AbilityHUD.Label(chip.transform, "Controls", 17, new Color(1f, 1f, 1f, 0.75f), 1f);
+        hint = chip.AddComponent<CanvasGroup>();
+        hint.alpha = 0f;
+        hint.blocksRaycasts = hint.interactable = false;
     }
 
     static void SetGroup(CanvasGroup group, float alpha, bool interactive)

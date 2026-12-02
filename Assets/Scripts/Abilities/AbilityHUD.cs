@@ -17,14 +17,21 @@ public static class AbilityHUD
     public static readonly Color DeniedColor = new Color(1f, 0.32f, 0.32f);
 
     /// <summary>Bottom-right anchored position (pivot bottom-right) of a 124-unit button scaled by ButtonScale.</summary>
+    /// <summary>
+    /// Bottom-right anchored position (pivot bottom-right) of a 124-unit button scaled by ButtonScale, in a 2x2 square:
+    ///   [3 Bat Fang  T] [2 Shadow Bite 3]
+    ///   [0 Blood Leap 1] [1 Shield     2]
+    /// </summary>
     public static Vector2 SlotPosition(int slot)
     {
-        const float size = 124f * ButtonScale, gap = 26f, right = -70f, bottom = 64f;
+        const float size = 124f * ButtonScale, gapX = 22f, gapY = 30f, right = -64f, bottom = 56f;
+        float left = right - size - gapX, top = bottom + size + gapY;
         switch (slot)
         {
-            case 0: return new Vector2(right - size - gap, bottom);                       // bottom left
-            case 1: return new Vector2(right, bottom);                                    // bottom right
-            default: return new Vector2(right - (size + gap) * 0.5f, bottom + size + 14f); // top
+            case 0: return new Vector2(left, bottom);    // Blood Leap: bottom left
+            case 1: return new Vector2(right, bottom);   // Shield: bottom right
+            case 2: return new Vector2(right, top);      // Shadow Bite: top right
+            default: return new Vector2(left, top);      // Bat Fang: top left
         }
     }
 
