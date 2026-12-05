@@ -33,7 +33,7 @@ public class BloodTrail : MonoBehaviour
     Mesh mesh;
     MaterialPropertyBlock block;
     float nextRepath, visibility, hungerBlend, flow;
-    bool hasTarget;
+    bool hasTarget, reached;
     static readonly int ColorId = Shader.PropertyToID("_Color");
 
     void Awake()
@@ -49,8 +49,9 @@ public class BloodTrail : MonoBehaviour
     void Update()
     {
         if (vampire == null || blood == null) return;
-        bool active = blood.IsActive;
         Vector3 me = vampire.transform.position;
+        if (objective != null && Flat(objective.position - me) <= objectiveReachedDistance) reached = true;   // he is at the arrest point: the guide is done for good
+        bool active = blood.IsActive && !reached;
         bool hungry = active && blood.Fraction < hungerBelow;
 
         if (active && Time.time >= nextRepath)

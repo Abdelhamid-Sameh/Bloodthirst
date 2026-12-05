@@ -121,8 +121,7 @@ public class TurningAbility : MonoBehaviour
 
         TutorialCard.Show("NEW ABILITY", "The Turning", new[] {
             "The serum failed. His power has woken.",
-            "<b>Hold " + AbilityHUD.KeyLabel(hotkey) + "</b> to turn everyone in the street into his followers.",
-            "It happens only once." });
+            "<b>Hold " + AbilityHUD.KeyLabel(hotkey) + "</b> to turn everyone in the street into his followers." });
         // the card pauses the game while it is open
         for (float t = 0f; t < 1.5f && !GameState.Paused; t += Time.unscaledDeltaTime) yield return null;
         while (GameState.Paused) yield return null;

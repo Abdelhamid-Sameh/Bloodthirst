@@ -31,6 +31,8 @@ public class VampireWakeUp : MonoBehaviour
     public bool skipDrink = false;
     [Tooltip("Safety: give up (and give him his controls back) if the animation never finishes.")]
     public float timeout = 45f;
+    [Tooltip("Seconds the screen takes to come up from black at the start, with one slow blink, as if his eyes open (0 = no fade).")]
+    public float wakeFade = 5f;
 
     [Header("Events")]
     [Tooltip("He is lying asleep (the very start of the level).")]
@@ -71,6 +73,30 @@ public class VampireWakeUp : MonoBehaviour
         animator = vampire.GetComponent<Animator>();
         holdSleepPose = true;
         PoseAsleep();
+        if (wakeFade > 0f) StartCoroutine(EyesOpen());
+    }
+
+    // black at first (Level 1 ended on black), then up slowly with a blink: half open, shut again, open
+    IEnumerator EyesOpen()
+    {
+        var canvasObject = new GameObject("WakeFade", typeof(Canvas), typeof(UnityEngine.UI.Image));
+        var canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 1000;
+        var image = canvasObject.GetComponent<UnityEngine.UI.Image>();
+        image.raycastTarget = false;
+        float[] keys = { 1f, 1f, 0.45f, 0.85f, 0f };          // alpha at each step
+        float[] times = { 0f, 0.25f, 0.45f, 0.55f, 1f };     // as a share of wakeFade
+        for (float t = 0f; t < wakeFade; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))   // capped: the first frames after a scene load can take seconds
+        {
+            float u = t / wakeFade;
+            int i = 1;
+            while (i < times.Length - 1 && u > times[i]) i++;
+            float k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(times[i - 1], times[i], u));
+            image.color = new Color(0f, 0f, 0f, Mathf.Lerp(keys[i - 1], keys[i], k));
+            yield return null;
+        }
+        Destroy(canvasObject);
     }
 
     void LateUpdate()

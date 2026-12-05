@@ -49,6 +49,14 @@ public class BossCombat : MonoBehaviour
     public float biteBlood = 30f;
     public float biteMana = 40f;
 
+    [Header("Armour coming back")]
+    [Tooltip("Seconds after the bite before he throws the vampire off and his armour is whole again.")]
+    public float regainDelay = 0.5f;
+    [Tooltip("The blast when the armour comes back: how far it reaches, how far it throws the vampire, and how much it hurts.")]
+    public float regainRadius = 6f;
+    public float regainKnockback = 6f;
+    public float regainDamage = 10f;
+
     [Header("Flashlight burn")]
     [Tooltip("The beam (BeamLight under the flashlight). Found from ArmouredOfficerAI if empty.")]
     public Light beam;
@@ -131,12 +139,9 @@ public class BossCombat : MonoBehaviour
         {
             howToShown = true;
             TutorialCard.Show("BOSS", "Get behind him", new[] {
-                "His armour turns every blow from the front: a spark, a clank, no damage. Strike from <b>behind</b>, or throw the <b>Bat Fang</b>.",
-                "He only sees what is in front of him. Break his line of sight and he goes looking where he last saw you: that is your way round.",
-                "Once the armour breaks, every blow lands, from any side.",
-                "Each time he loses a third of his health he collapses: press <b>F</b> to bite him for blood, mana and a deep wound.",
-                "<b>Red barrels</b> explode: punch one or hit it with the Bat Fang when he is next to it, and get clear.",
-                "Hide behind cover: it stops his shotgun. Keep out of his flashlight: it burns (the <b>Shield</b> blocks it)." });
+                "His armour stops blows from the front: hit him from <b>behind</b>, or use the <b>Bat Fang</b>. Out of his sight, he loses you.",
+                "Once the armour breaks he is open, but only for a while. When he collapses, <b>F</b> bites him.",
+                "Cover stops his shotgun. <b>Red barrels</b> explode next to him." });
         }
     }
 
@@ -228,6 +233,34 @@ public class BossCombat : MonoBehaviour
         LevelToast.Show("He collapses", "Bite him now  (F)", 2.5f);
     }
 
+    /// <summary>He throws the vampire off with a blast, his armour is whole again, and the fuel barrels are back.</summary>
+    public void RegainArmour()
+    {
+        Armor = maxArmor;
+        BossBar.SetArmor(Armor);
+        BossBar.FlashArmor();
+        ExplosiveBarrel.ResetAll();
+        Spark(transform.position + Vector3.up * 1f, new Color(1f, 0.8f, 0.4f), 60);
+        if (ai != null) { ai.PlayClank(); ai.Alert(); }
+        LevelToast.Show("His armour is back", "Break it again", 2f);
+        if (vampire == null || vampire.IsDead) return;
+        Vector3 away = vampire.transform.position - transform.position; away.y = 0f;
+        if (away.magnitude > regainRadius) return;
+        if (blood != null && !vampire.IsSpawnProtected) { vampire.OnHurt(); blood.TakeDamage(regainDamage); }
+        StartCoroutine(Throw(away.sqrMagnitude > 0.01f ? away.normalized : -transform.forward));
+    }
+
+    System.Collections.IEnumerator Throw(Vector3 direction)
+    {
+        var controller = vampire.GetComponent<CharacterController>();
+        const float time = 0.35f;
+        for (float t = 0f; t < time && controller != null && !vampire.IsDead; t += Time.deltaTime)
+        {
+            controller.Move(direction * (regainKnockback / time) * Time.deltaTime);
+            yield return null;
+        }
+    }
+
     void LateUpdate()
     {
         if (stunPending && body != null && !body.IsStaggered && !IsDead) { stunPending = false; StartStun(); }
@@ -255,6 +288,14 @@ public class BossCombat : MonoBehaviour
         if (VampireMana.Instance != null) VampireMana.Instance.Add(biteMana);
         if (Health <= 0f) { Defeat(); return; }
         if (body != null) body.EndStun();
+        if (ArmorBroken) StartCoroutine(RegainAfterBite());
+    }
+
+    // the bite wakes him: he gets up, throws the vampire off and his armour is whole again
+    System.Collections.IEnumerator RegainAfterBite()
+    {
+        yield return new WaitForSeconds(regainDelay);
+        if (!IsDead && !defeated) RegainArmour();
     }
 
     /// <summary>A fuel barrel went off next to him: the blast hits his armour from any side, and knocks him down once it is gone.</summary>

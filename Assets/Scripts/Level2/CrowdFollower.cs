@@ -20,7 +20,7 @@ public class CrowdSettings
     public float slotJitter = 0.2f;
 
     [Header("Speed")]
-    [Tooltip("Fastest a follower ever moves. Obedient followers only shuffle: keep this below 4, where the run animations would start. A follower who falls far behind out of sight jumps back to the crowd (see Teleport Distance).")]
+    [Tooltip("Fastest a follower moves while the vampire is slower than this (catching up). When he walks or runs faster, they keep his pace. A follower who falls far behind out of sight jumps back to the crowd (see Teleport Distance).")]
     public float maxSpeed = 3f;
     [Tooltip("Slowest a follower walks while he is on his way to his slot.")]
     public float minMoveSpeed = 1.1f;
@@ -57,7 +57,7 @@ public class CrowdSettings
 ///   slot is on walkable ground, the crowd bends round corners with him, squeezes into a narrow road and spreads out in an open one.
 ///   Each follower has his own slot, so they do not pile up; the agents' avoidance only has to smooth the small stuff.
 /// - When he stops they stop, turn to face him and stand idle. When he walks they shuffle (the Obedient Walking clip, sped up to
-///   the ground speed); they never run: even stragglers only shuffle faster (up to Max Speed).
+///   the ground speed) and keep his pace, walking or running.
 /// - A follower who falls far behind out of sight jumps to his slot, so the crowd is always with him at the castle gate.
 /// - When a checkpoint puts the world back (CheckpointState re-enables the human's / officer's own AI) the follower is released.
 ///
@@ -336,7 +336,8 @@ public class CrowdFollower : MonoBehaviour
         else
         {
             float desired = d < s.arriveRadius ? lead : lead + (d - s.arriveRadius) * s.catchUpGain;
-            desired = Mathf.Clamp(desired, s.minMoveSpeed, Gathering ? QueueSpeed : s.maxSpeed);   // the queue walks, it does not run
+            // they keep his pace, walking or running, plus a little to close the gap (the queue walks, it does not run)
+            desired = Mathf.Clamp(desired, s.minMoveSpeed, Gathering ? QueueSpeed : Mathf.Max(s.maxSpeed, lead * 1.25f));
             agent.isStopped = false;
             agent.speed = Mathf.MoveTowards(agent.speed, desired, 25f * dt);
             if (Flat(slot - lastDestination).magnitude > 0.3f || (!agent.hasPath && !agent.pathPending))

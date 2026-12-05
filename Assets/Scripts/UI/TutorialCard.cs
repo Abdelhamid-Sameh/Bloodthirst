@@ -23,8 +23,30 @@ public class TutorialCard : MonoBehaviour
     TMP_FontAsset bodyFont;
     Coroutine playing;
 
+    /// <summary>One card that has been shown (the pause menu lists them).</summary>
+    public class Entry { public string kicker, title; public string[] lines; }
+
+    /// <summary>Every card shown this play session, oldest first (kept across scenes: Level 1's cards are still listed in Level 2).</summary>
+    public static readonly System.Collections.Generic.List<Entry> History = new System.Collections.Generic.List<Entry>();
+    static readonly System.Collections.Generic.HashSet<string> shownKeys = new System.Collections.Generic.HashSet<string>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetSession() { History.Clear(); shownKeys.Clear(); }
+
+    /// <summary>True while a card is up (it pauses the game).</summary>
+    public static bool Showing => instance != null && instance.playing != null;
+
+    /// <summary>Shows the card only the first time this key is asked for in the play session.</summary>
+    public static bool ShowOnce(string key, string kickerText, string titleText, string[] lines)
+    {
+        if (!shownKeys.Add(key)) return false;
+        Show(kickerText, titleText, lines);
+        return true;
+    }
+
     public static void Show(string kickerText, string titleText, string[] lines, float hold = -1f)
     {
+        if (!History.Exists(e => e.title == titleText)) History.Add(new Entry { kicker = kickerText, title = titleText, lines = lines });
         if (instance == null) instance = Build();
         instance.kicker.text = kickerText;
         instance.title.text = titleText;

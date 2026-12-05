@@ -111,10 +111,8 @@ public class ThrowAbility : MonoBehaviour
         unlocked = true;
         popTime = Time.unscaledTime;
         TutorialCard.Show("NEW ABILITY", "Bat Fang", new[] {
-            "A bat-winged blade he throws and catches again.",
-            "<b>R</b> selects it, <b>E</b> throws it toward the cursor.",
-            "It hits the first enemy in its path, stuns him for a moment and flies back. No mana; " + cooldown.ToString("0") + " s to recover.",
-            "It bites through armour from any side." });
+            "A blade that flies back to you. <b>R</b> selects it, <b>E</b> throws it at the cursor.",
+            "It stuns the first enemy it hits, and cuts through armour." });
     }
 
     // ------------------------------------------------------------------ input

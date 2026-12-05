@@ -7,7 +7,7 @@ using UnityEngine.AI;
 /// <summary>
 /// The end of level 1. When the vampire gets close to the police station, the trap closes: every officer stops
 /// shooting, a hidden squad pours in, they surround him in a ring and aim, two tranquilizer darts drop him, and
-/// the screen fades to an "ARRESTED" card (time, feeds, Restart / Quit). From the moment it triggers he cannot be
+/// the screen fades to black and Level 2 opens with him waking in a cell (no end card while a next scene is set). From the moment it triggers he cannot be
 /// hurt or starve, so the ending is never stolen by a stray bullet.
 /// </summary>
 public class ArrestSequence : MonoBehaviour
@@ -34,10 +34,10 @@ public class ArrestSequence : MonoBehaviour
     public CanvasGroup black;
     public CanvasGroup endCard;
     public TMP_Text statsText;
-    [Tooltip("Scene loaded after the end card (empty = the game stays on the card).")]
+    [Tooltip("Scene loaded once the screen is black (empty = the ARRESTED end card instead).")]
     public string nextScene = "Level2_Station";
-    [Tooltip("Seconds the end card stays before the next level loads.")]
-    public float endCardHold = 5f;
+    [Tooltip("Seconds of black before the next level loads.")]
+    public float blackHold = 1.2f;
 
     [Header("Audio (Assets/Audio/Arrest, optional)")]
     public AudioClip siren;
@@ -144,9 +144,12 @@ public class ArrestSequence : MonoBehaviour
         float fall = 2.2f;
         while ((fall -= Time.deltaTime) > 0f) { foreach (var agent in ring) UpdateOfficer(agent); yield return null; }
 
-        // Fade to the end card.
-        yield return Fade(black, 1f, 1.5f);
-        ShowEndCard();
+        // He blacks out: the screen goes dark and Level 2 opens with him waking in a cell.
+        if (gameUI != null) gameUI.enabled = false;   // no pause menu over the black
+        yield return Fade(black, 1f, 2f);
+        if (string.IsNullOrEmpty(nextScene)) { ShowEndCard(); yield break; }
+        yield return new WaitForSeconds(blackHold);
+        UnityEngine.SceneManagement.SceneManager.LoadScene(nextScene);
     }
 
     /// <summary>Drives one ringed officer: run animation while moving, then face the vampire and aim. True once in place.</summary>
@@ -212,16 +215,6 @@ public class ArrestSequence : MonoBehaviour
         }
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
-        if (!string.IsNullOrEmpty(nextScene)) StartCoroutine(LoadNextLevel());
-    }
-
-    // Level 2 opens with him waking in a cell of the station he was just dragged into.
-    IEnumerator LoadNextLevel()
-    {
-        yield return new WaitForSecondsRealtime(endCardHold);
-        if (endCard != null) StartCoroutine(Fade(endCard, 0f, 1f));
-        if (black != null) yield return Fade(black, 1f, 1f);
-        UnityEngine.SceneManagement.SceneManager.LoadScene(nextScene);
     }
 
     static float Angle(Vector3 p, Vector3 center) => Mathf.Atan2(p.x - center.x, p.z - center.z) * Mathf.Rad2Deg;

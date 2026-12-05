@@ -7,20 +7,15 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// In-game UI: a controls card that appears after the vampire climbs out of his coffin and then fades,
-/// a context prompt ("E  Bite", "F  Rest in coffin") when an action is available,
-/// and a pause menu (Esc or P) that lists the controls.
+/// In-game UI: a context prompt ("E  Bite", "F  Rest in coffin") when an action is available,
+/// and a pause menu (Esc or P) with two tabs: the controls, and every tutorial card seen so far.
 /// </summary>
 public class GameUI : MonoBehaviour
 {
     public VampireController vampire;
 
-    [Header("Controls card (tutorial)")]
+    [Header("Controls card (no longer shown: the controls are in the pause menu)")]
     public CanvasGroup controlsCard;
-    [Tooltip("Seconds the card stays fully visible.")]
-    public float cardHoldTime = 5f;
-    public float cardFadeInTime = 0.6f;
-    public float cardFadeOutTime = 1.5f;
 
     [Header("Context prompt")]
     public CanvasGroup prompt;
@@ -34,15 +29,14 @@ public class GameUI : MonoBehaviour
     public Button restartButton;
     public Button quitButton;
 
-    [Tooltip("Key that shows / hides the controls card at any time.")]
-    public Key controlsKey = Key.H;
     [Tooltip("Rows shown only once their ability is unlocked (Row_Throw: the Bat Fang).")]
     public GameObject throwRow;
 
-    bool cardShown;
-    bool cardOpen;        // shown by the player with H
-    Coroutine cardRoutine;
-    CanvasGroup hint;     // the small "H  Controls" chip left on screen once the card has faded
+    GameObject controlsPanel, tutorialsPanel;
+    Image controlsTab, tutorialsTab;
+    Transform tutorialList;
+    TMP_Text tutorialBody;
+    int listedTutorials = -1;
     ThrowAbility throwAbility;
 
     void Awake()
@@ -57,90 +51,17 @@ public class GameUI : MonoBehaviour
         if (resumeButton != null) resumeButton.onClick.AddListener(() => SetPaused(false));
         if (restartButton != null) restartButton.onClick.AddListener(Restart);
         if (quitButton != null) quitButton.onClick.AddListener(Quit);
-        if (throwRow == null && controlsCard != null) { Transform r = controlsCard.transform.Find("Row_Throw"); if (r != null) throwRow = r.gameObject; }
-        BuildHint();
+        BuildPauseTabs();   // the controls live in the pause menu only (no card, no H)
     }
 
-    void OnEnable()
-    {
-        if (vampire != null) vampire.onEmerged.AddListener(ShowControlsCard);
-    }
-
-    void OnDisable()
-    {
-        if (vampire != null) vampire.onEmerged.RemoveListener(ShowControlsCard);
-    }
-
-    void Start()
-    {
-        // No coffin intro: show the card straight away.
-        if (vampire == null || !vampire.startInCoffin) ShowControlsCard();
-    }
-
-    /// <summary>Shows the controls card once (called when he leaves the coffin, or by the intro cutscene).</summary>
-    public void ShowControlsCard()
-    {
-        if (cardShown || controlsCard == null) return;
-        cardShown = true;
-        RefreshRows();
-        cardRoutine = StartCoroutine(ControlsCardRoutine());
-    }
-
-    /// <summary>H: open or close the controls card.</summary>
-    public void ToggleControlsCard()
-    {
-        if (controlsCard == null) return;
-        cardShown = true;
-        if (cardRoutine != null) { StopCoroutine(cardRoutine); cardRoutine = null; }
-        cardOpen = controlsCard.alpha < 0.5f;
-        if (cardOpen) RefreshRows();
-        cardRoutine = StartCoroutine(Fade(controlsCard, cardOpen ? 1f : 0f, cardOpen ? 0.2f : 0.25f));
-    }
-
-    // abilities that are still locked are not listed
-    void RefreshRows()
-    {
-        if (throwAbility == null && vampire != null) throwAbility = vampire.GetComponent<ThrowAbility>();
-        if (throwRow != null) throwRow.SetActive(throwAbility != null && throwAbility.IsUnlocked);
-    }
-
-    IEnumerator ControlsCardRoutine()
-    {
-        yield return Fade(controlsCard, 1f, cardFadeInTime);
-        float t = 0f;
-        while (t < cardHoldTime)
-        {
-            if (!GameState.Paused) t += Time.unscaledDeltaTime;
-            yield return null;
-        }
-        yield return Fade(controlsCard, 0f, cardFadeOutTime);
-    }
-
-    IEnumerator Fade(CanvasGroup group, float to, float duration)
-    {
-        float from = group.alpha;
-        float t = 0f;
-        while (t < 1f)
-        {
-            if (!GameState.Paused) t += Time.unscaledDeltaTime / Mathf.Max(0.01f, duration);
-            group.alpha = Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t)));
-            yield return null;
-        }
-    }
+    /// <summary>Kept for callers (the intro cutscene): the controls are in the pause menu now, so nothing pops up.</summary>
+    public void ShowControlsCard() { }
 
     void Update()
     {
         Keyboard kb = Keyboard.current;
-        if (kb != null && (kb.escapeKey.wasPressedThisFrame || kb.pKey.wasPressedThisFrame)) SetPaused(!GameState.Paused);
-        if (kb != null && !GameState.Paused && kb[controlsKey].wasPressedThisFrame) ToggleControlsCard();
+        if (kb != null && (kb.escapeKey.wasPressedThisFrame || kb.pKey.wasPressedThisFrame) && !TutorialCard.Showing) SetPaused(!GameState.Paused);
         UpdatePrompt();
-        if (controlsCard != null && controlsCard.alpha > 0f) RefreshRows();   // a row appears as soon as its ability unlocks
-        // the chip appears once the card has been seen and is closed
-        if (hint != null)
-        {
-            bool show = cardShown && controlsCard != null && controlsCard.alpha < 0.05f && !GameState.Paused;
-            hint.alpha = Mathf.MoveTowards(hint.alpha, show ? 1f : 0f, Time.unscaledDeltaTime * 3f);
-        }
     }
 
     void UpdatePrompt()
@@ -176,6 +97,7 @@ public class GameUI : MonoBehaviour
         Time.timeScale = paused ? 0f : 1f;
         AudioListener.pause = paused;
         SetGroup(pauseMenu, paused ? 1f : 0f, paused);
+        if (paused) ShowTab(false);
         if (paused && resumeButton != null && EventSystem.current != null)
             EventSystem.current.SetSelectedGameObject(resumeButton.gameObject);
     }
@@ -196,33 +118,103 @@ public class GameUI : MonoBehaviour
 #endif
     }
 
-    // a small dark chip at the bottom left: [H] Controls
-    void BuildHint()
+    // ------------------------------------------------------------------ pause menu: Controls / Tutorials
+
+    static readonly Color TabOn = new Color(0.55f, 0.06f, 0.08f, 0.95f), TabOff = new Color(0.08f, 0.08f, 0.1f, 0.85f);
+
+    // Builds two tabs over the pause menu's Controls panel and a Tutorials panel next to it (a list of the cards seen so far).
+    void BuildPauseTabs()
     {
-        if (controlsCard == null) return;
-        var chip = new GameObject("ControlsHint", typeof(RectTransform));
-        chip.transform.SetParent(controlsCard.transform.parent, false);
-        var rt = (RectTransform)chip.transform;
-        rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.zero;
-        rt.anchoredPosition = new Vector2(32f, 32f);
-        var bg = chip.AddComponent<Image>();
-        bg.sprite = AbilityHUD.Rounded();
-        bg.type = Image.Type.Sliced;
-        bg.color = new Color(0.03f, 0.03f, 0.04f, 0.75f);
-        bg.raycastTarget = false;
-        var row = chip.AddComponent<HorizontalLayoutGroup>();
-        row.padding = new RectOffset(10, 14, 6, 6);
-        row.spacing = 10f;
-        row.childAlignment = TextAnchor.MiddleLeft;
+        if (pauseMenu == null) return;
+        Transform column = pauseMenu.transform.Find("Column");
+        Transform controls = column != null ? column.Find("Controls") : null;
+        if (controls == null) return;
+        controlsPanel = controls.gameObject;
+
+        var tabs = new GameObject("Tabs", typeof(RectTransform));
+        tabs.transform.SetParent(column, false);
+        tabs.transform.SetSiblingIndex(controls.GetSiblingIndex());
+        var row = tabs.AddComponent<HorizontalLayoutGroup>();
+        row.spacing = 8f;
+        row.childAlignment = TextAnchor.MiddleCenter;
         row.childControlWidth = row.childControlHeight = true;
         row.childForceExpandWidth = row.childForceExpandHeight = false;
-        var fit = chip.AddComponent<ContentSizeFitter>();
-        fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-        AbilityHUD.KeyCap(chip.transform, AbilityHUD.KeyLabel(controlsKey));
-        AbilityHUD.Label(chip.transform, "Controls", 17, new Color(1f, 1f, 1f, 0.75f), 1f);
-        hint = chip.AddComponent<CanvasGroup>();
-        hint.alpha = 0f;
-        hint.blocksRaycasts = hint.interactable = false;
+        controlsTab = Tab(tabs.transform, "Controls", () => ShowTab(false));
+        tutorialsTab = Tab(tabs.transform, "Tutorials", () => ShowTab(true));
+
+        // same panel look as Controls, emptied
+        tutorialsPanel = Instantiate(controlsPanel, column);
+        tutorialsPanel.name = "Tutorials";
+        tutorialsPanel.transform.SetSiblingIndex(controls.GetSiblingIndex() + 1);
+        foreach (Transform child in tutorialsPanel.transform) Destroy(child.gameObject);
+        tutorialList = new GameObject("List", typeof(RectTransform)).transform;
+        tutorialList.SetParent(tutorialsPanel.transform, false);
+        var grid = tutorialList.gameObject.AddComponent<GridLayoutGroup>();
+        grid.cellSize = new Vector2(250f, 36f);
+        grid.spacing = new Vector2(8f, 6f);
+        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        grid.constraintCount = 3;
+        grid.childAlignment = TextAnchor.UpperCenter;
+        tutorialBody = AbilityHUD.Label(tutorialsPanel.transform, "", 19, new Color(1f, 1f, 1f, 0.9f), 1.15f);
+        tutorialBody.textWrappingMode = TextWrappingModes.Normal;
+        tutorialBody.fontStyle = FontStyles.Normal;
+        var le = tutorialBody.gameObject.AddComponent<LayoutElement>();
+        le.preferredWidth = 780f;
+        tutorialsPanel.SetActive(false);
+    }
+
+    Image Tab(Transform parent, string label, UnityEngine.Events.UnityAction onClick)
+    {
+        var go = new GameObject(label + "Tab", typeof(RectTransform));
+        go.transform.SetParent(parent, false);
+        var bg = go.AddComponent<Image>();
+        bg.sprite = AbilityHUD.Rounded();
+        bg.type = Image.Type.Sliced;
+        go.AddComponent<Button>().onClick.AddListener(onClick);
+        var pad = go.AddComponent<HorizontalLayoutGroup>();
+        pad.padding = new RectOffset(18, 18, 6, 6);
+        pad.childControlWidth = pad.childControlHeight = true;
+        var text = AbilityHUD.Label(go.transform, label, 20, Color.white, 1f);
+        text.raycastTarget = false;
+        return bg;
+    }
+
+    void ShowTab(bool tutorials)
+    {
+        if (controlsPanel == null || tutorialsPanel == null) return;
+        if (throwRow == null) { Transform r = controlsPanel.transform.Find("Row_Throw"); if (r != null) throwRow = r.gameObject; }
+        if (throwAbility == null && vampire != null) throwAbility = vampire.GetComponent<ThrowAbility>();
+        if (throwRow != null) throwRow.SetActive(throwAbility != null && throwAbility.IsUnlocked);   // locked abilities are not listed
+        controlsPanel.SetActive(!tutorials);
+        tutorialsPanel.SetActive(tutorials);
+        controlsTab.color = tutorials ? TabOff : TabOn;
+        tutorialsTab.color = tutorials ? TabOn : TabOff;
+        if (tutorials) ListTutorials();
+    }
+
+    void ListTutorials()
+    {
+        var history = TutorialCard.History;
+        if (history.Count == 0) { tutorialBody.text = "No tutorials yet."; return; }
+        if (listedTutorials == history.Count) return;
+        listedTutorials = history.Count;
+        foreach (Transform child in tutorialList) Destroy(child.gameObject);
+        foreach (var entry in history)
+        {
+            var e = entry;
+            Tab(tutorialList, e.title, () => ShowTutorial(e));
+        }
+        ShowTutorial(history[history.Count - 1]);
+    }
+
+    void ShowTutorial(TutorialCard.Entry e)
+    {
+        foreach (Transform child in tutorialList)
+        {
+            var img = child.GetComponent<Image>();
+            img.color = child.name == e.title + "Tab" ? TabOn : TabOff;
+        }
+        tutorialBody.text = "<b>" + e.title + "</b>\n\n\u2022 " + string.Join("\n\u2022 ", e.lines);
     }
 
     static void SetGroup(CanvasGroup group, float alpha, bool interactive)

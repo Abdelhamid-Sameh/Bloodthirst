@@ -94,12 +94,13 @@ public class CastleEnding : MonoBehaviour
     [TextArea(10, 40)]
     public string credits =
         "BLOODTHIRST\n\nA DMET 909 project\nGerman University in Cairo\n\n\n" +
-        "Abdelhamid Sameh Ali\nLevel Design & Environments, Camera, UI, Cutscenes, Audio & Music, Integration & Builds\n\n" +
-        "Sohaila Omara\nCharacters & Animation\n\n" +
-        "Ahmed Mohamed El-Sayed\nPolice AI & Combat, the Armoured Officer\n\n" +
-        "Ali Hesham\nVampire Abilities & Gameplay\n\n\n" +
-        "Third-party assets\n\nPOLYGON city pack\nSimple Vehicle Pack\nLow Poly Police Station (free)\nModular Castle\nEmaceArt - Raft on the Desert\n" +
-        "Batwing health bar (itch.io)\nCharacters and animations: Mixamo\nSand texture: ambientCG (CC0)\n" +
+        "Abdelhamid Sameh Ali\nLevel Design & Environments, Camera, UI & Tutorials, Cutscenes & Ending, Audio & Music, Game Logic & Balancing, Blood Leap, Level 2 Police Waves, Armoured Officer AI & Boss Fight, Integration & Builds\n\n" +
+        "Sohaila Omara\nCharacters & Animation, Human AI, Vampire Melee, Armoured Officer Animations & Weapons, The Crowd & Followers\n\n" +
+        "Ahmed Mohamed El-Sayed\nPolice Officers, Police AI & Combat, Level 2 Cell Block & Corridor Police\n\n" +
+        "Ali Hesham\nVampire Movement & Abilities (Shadow Bite, Shield, Bat Fang, The Turning), Cell Escape, Health Bars, Ending Polish\n\n\n" +
+        "Third-party assets\n\nPOLYGON city pack\nSimple Vehicle Pack\nLow Poly Police Station (free)\nMilitary Free (ithappy)\nModular Castle\nEmaceArt - Raft on the Desert\n" +
+        "Prison block, rat, shotgun and flashlight models\nBatwing health bar (itch.io)\nCharacters and animations: Mixamo\nSand texture: ambientCG (CC0)\n" +
+        "Fonts: Cinzel, Cormorant Garamond, Pirata One (OFL), Liberation Sans\nUnity glTFast\n" +
         "Sound effects: Pixabay, freesound, ElevenLabs\nVoices: ElevenLabs\nMusic made in Bosca Ceoil\n\n\n\nThe night is his.";
     public AudioClip creditsMusic;
     [Range(0f, 1f)] public float creditsVolume = 0.6f;
@@ -648,7 +649,7 @@ public class CastleEnding : MonoBehaviour
     //
     // The keep's balcony and the dining room behind it (KeepFinale, built in Blender: a real room with depth, lit
     // only by candles and the fire). He stands on the balcony over his crowd; the butler comes in from the servants'
-    // door and says "Sir... dinner is served."; he chuckles, turns, and walks in past him; the butler shuts the glass
+    // door and says "Sir... dinner is ready."; he chuckles, turns, and walks in past him; the butler shuts the glass
     // doors behind him and the curtains close. Then the slow fade, and the credits.
 
     [Header("Finale")]
@@ -656,7 +657,7 @@ public class CastleEnding : MonoBehaviour
     public Transform finale;
     public AudioClip butlerLine;
     public AudioClip chuckle;
-    [TextArea(1, 2)] public string butlerSubtitle = "Sir... dinner is served.";
+    [TextArea(1, 2)] public string butlerSubtitle = "Sir... dinner is ready.";
     [Tooltip("Seconds the finale runs after the balcony shot starts (the curtains are shut by about 14.6 s).")]
     public float finaleLength = 15.6f;
 
@@ -670,6 +671,7 @@ public class CastleEnding : MonoBehaviour
 
     static readonly Vector3[] ButlerPath = { new Vector3(-363.4f, 19f, 297.3f), new Vector3(-359.9f, 19f, 297.6f), new Vector3(-359.2f, 19f, 298.6f) };
     static readonly Vector3 ButlerAtDoors = new Vector3(-357.7f, 19f, 299.0f);
+    static readonly Vector3 ButlerBackInside = new Vector3(-359.8f, 19f, 299.2f);   // behind the curtain line (x -358.2), so the curtains hide him
     static readonly Vector3 VampireInside = new Vector3(-359.7f, 19f, 300.1f);
 
     void FindFinale()
@@ -734,7 +736,8 @@ public class CastleEnding : MonoBehaviour
             if (butler.gameObject.activeSelf)
             {
                 if (s < 10.2f) Walk(butler, butlerAnimator, Along(ButlerPath, (s - 0.6f) * 1.1f), 1.1f, false);
-                else Walk(butler, butlerAnimator, ButlerAtDoors, 1.1f, false);   // to the doors, once he has gone past
+                else if (s < 12.7f) Walk(butler, butlerAnimator, ButlerAtDoors, 1.1f, false);   // to the doors, once he has gone past
+                else Walk(butler, butlerAnimator, ButlerBackInside, 1.5f, false);   // doors shut: he steps back in before the curtains close
                 if (s > 4.9f && s < 10.2f) butler.rotation = Quaternion.RotateTowards(butler.rotation, Quaternion.LookRotation(Vector3.right), 200f * Time.deltaTime);
             }
         }
