@@ -483,7 +483,7 @@ public class MainMenu : MonoBehaviour
             var head = Text(p.rect, rules[i, 1], headingFont, 23f, Bone, TextAlignmentOptions.TopLeft, 5f);
             Place(head.rectTransform, new Vector2(0f, 1f), new Vector2(172f, y), new Vector2(680f, 32f), new Vector2(0f, 1f));
             var body = Text(p.rect, rules[i, 2], bodyFont, 25f, Ash, TextAlignmentOptions.TopLeft, 0.5f);
-            body.enableWordWrapping = true;
+            body.textWrappingMode = TMPro.TextWrappingModes.Normal;
             body.lineSpacing = -6f;
             Place(body.rectTransform, new Vector2(0f, 1f), new Vector2(172f, y - 32f), new Vector2(680f, 70f), new Vector2(0f, 1f));
         }
@@ -501,7 +501,7 @@ public class MainMenu : MonoBehaviour
             new[] { "F", "/", "Left click", "|Bite a victim within reach" },
             new[] { "F", "|Use a lever or a note, rest in a coffin" },
             new[] { "Q", "/", "Right click", "|Attack: lunge and strike" },
-            new[] { "R", "/", "Wheel", "|Switch ability" },
+            new[] { "R", "|Switch ability" },
             new[] { "E", "|Use the selected ability" },
             new[] { "H", "|Show / hide the controls" },
             new[] { "Esc", "/", "P", "|Pause" },
@@ -875,7 +875,7 @@ public class MainMenu : MonoBehaviour
         t.color = color;
         t.alignment = align;
         t.characterSpacing = spacing;
-        t.enableWordWrapping = false;
+        t.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
         t.raycastTarget = false;
         return t;
     }

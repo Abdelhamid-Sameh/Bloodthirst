@@ -16,7 +16,9 @@ public class Level2Director : MonoBehaviour
 {
     public enum Stage { Cell, HoldingRoom, Corridor, Courtyard, Boss, Streets, Desert, Ending }
 
-    public static Level2Director Instance { get; private set; }
+    static Level2Director instance;
+    // falls back to a search, so nothing that asks before Awake (or after an editor reload) ever gets null
+    public static Level2Director Instance { get { if (instance == null) instance = FindFirstObjectByType<Level2Director>(); return instance; } private set { instance = value; } }
 
     public VampireController vampire;
     [Tooltip("Mana when the level starts: he wakes up in the cell exhausted.")]

@@ -169,7 +169,7 @@ public static class AbilityHUD
         t.color = color;
         t.fontStyle = FontStyles.Bold;
         t.characterSpacing = spacing;
-        t.enableWordWrapping = false;
+        t.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
         t.raycastTarget = false;
         return t;
     }

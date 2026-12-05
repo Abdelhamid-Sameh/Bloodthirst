@@ -177,6 +177,58 @@ public class CrowdFollower : MonoBehaviour
         leader = null;
         trailFrame = -1;
         Settings = new CrowdSettings();
+        Gathering = false;
+        Scripted = false;
+        queue.Clear();
+    }
+
+    // ------------------------------------------------------------------ the queue into the castle (the ending)
+
+    // He has gone into the keep. His followers stop trailing him and walk after him in single file:
+    // the queue runs from the keep door back out through the gate, and whoever reaches the door goes in.
+    public static bool Gathering { get; private set; }
+    /// <summary>The ending moves the followers itself (the procession into the castle): they only play their walk.</summary>
+    public static bool Scripted;
+    static readonly List<CrowdFollower> queue = new List<CrowdFollower>();
+    static Vector3 queueDoor, queueOut = Vector3.right;
+    public static float QueueSpacing = 1.05f;
+    public static float QueueSpeed = 4.2f;
+    public static int QueueLeft => queue.Count;
+    public bool IsOnScreen => OnScreen(transform.position);
+
+    public static void QueueInto(Vector3 door, Vector3 outward)
+    {
+        outward.y = 0f;
+        queueOut = outward.sqrMagnitude > 0.001f ? outward.normalized : Vector3.right;
+        queueDoor = door;
+        queue.Clear();
+        foreach (CrowdFollower f in all) if (f != null && f.alive && f.gameObject.activeInHierarchy) queue.Add(f);
+        // nearest the door first, so nobody has to push past anyone
+        queue.Sort((a, b) => Vector3.Dot(a.transform.position - door, queueOut).CompareTo(Vector3.Dot(b.transform.position - door, queueOut)));
+        foreach (CrowdFollower f in queue) { f.slotTimer = 0f; f.IsSettled = false; }
+        Gathering = true;
+    }
+
+    public static void StopGathering() { Gathering = false; queue.Clear(); }
+
+    static Vector3 QueueSlot(int k)
+    {
+        if (k <= 0) return queueDoor - queueOut * 0.9f;   // the first in line walks on through the door
+        return queueDoor + queueOut * (0.4f + k * QueueSpacing);
+    }
+
+    void QueueStep()
+    {
+        int k = queue.IndexOf(this);
+        if (k == 0 && Vector3.Dot(transform.position - queueDoor, queueOut) < 0.35f) EnterCastle();
+    }
+
+    // He goes in through the door (and out of the scene).
+    public void EnterCastle()
+    {
+        queue.Remove(this);
+        if (agent != null && agent.enabled && agent.isOnNavMesh) { agent.isStopped = true; agent.ResetPath(); }
+        gameObject.SetActive(false);
     }
 
     void Init(HumanAI h, PoliceAI p)
@@ -243,7 +295,7 @@ public class CrowdFollower : MonoBehaviour
 
     void Update()
     {
-        if (!alive || GameState.Paused) return;
+        if (!alive || GameState.Paused || Scripted) return;
 
         // A checkpoint gave him his own mind back (it re-enables HumanAI / PoliceAI): he is an ordinary person again.
         if ((human != null && human.enabled) || (police != null && police.enabled)) { Release(false); return; }
@@ -265,12 +317,14 @@ public class CrowdFollower : MonoBehaviour
         if (slotTimer <= 0f)
         {
             slotTimer = UnityEngine.Random.Range(0.12f, 0.2f);   // followers recompute at different moments
-            slot = SlotFor(slotIndex);
+            if (!Gathering) slot = SlotFor(slotIndex);
+            else { int k = queue.IndexOf(this); slot = k >= 0 ? QueueSlot(k) : transform.position; }
         }
 
         float d = Flat(slot - transform.position).magnitude;
         float lead = leaderSpeed;
 
+        if (Gathering) lead = 0f;
         if (IsSettled && (d > s.arriveRadius * 1.8f || lead > 0.6f)) IsSettled = false;
         if (!IsSettled && d < s.arriveRadius && lead < 0.4f) IsSettled = true;
 
@@ -282,7 +336,7 @@ public class CrowdFollower : MonoBehaviour
         else
         {
             float desired = d < s.arriveRadius ? lead : lead + (d - s.arriveRadius) * s.catchUpGain;
-            desired = Mathf.Clamp(desired, s.minMoveSpeed, s.maxSpeed);
+            desired = Mathf.Clamp(desired, s.minMoveSpeed, Gathering ? QueueSpeed : s.maxSpeed);   // the queue walks, it does not run
             agent.isStopped = false;
             agent.speed = Mathf.MoveTowards(agent.speed, desired, 25f * dt);
             if (Flat(slot - lastDestination).magnitude > 0.3f || (!agent.hasPath && !agent.pathPending))
@@ -293,7 +347,8 @@ public class CrowdFollower : MonoBehaviour
         }
 
         UpdateAnimator(dt);
-        CheckFallingBehind(d, dt);
+        if (!Gathering) CheckFallingBehind(d, dt);   // in the queue the ending brings stragglers in itself
+        else QueueStep();
     }
 
     void StopAgent()
@@ -304,7 +359,7 @@ public class CrowdFollower : MonoBehaviour
 
     void FaceLeader(float dt)
     {
-        Vector3 to = Flat(leaderPos - transform.position);
+        Vector3 to = Gathering ? -queueOut : Flat(leaderPos - transform.position);   // in the queue they face the door
         if (to.sqrMagnitude < 0.04f) return;
         transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), 240f * dt);
     }

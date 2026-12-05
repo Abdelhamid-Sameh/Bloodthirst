@@ -112,7 +112,7 @@ public class ThrowAbility : MonoBehaviour
         popTime = Time.unscaledTime;
         TutorialCard.Show("NEW ABILITY", "Bat Fang", new[] {
             "A bat-winged blade he throws and catches again.",
-            "<b>R</b> or the <b>mouse wheel</b> selects it, <b>E</b> throws it toward the cursor.",
+            "<b>R</b> selects it, <b>E</b> throws it toward the cursor.",
             "It hits the first enemy in its path, stuns him for a moment and flies back. No mana; " + cooldown.ToString("0") + " s to recover.",
             "It bites through armour from any side." });
     }
@@ -137,13 +137,13 @@ public class ThrowAbility : MonoBehaviour
         {
             UpdateAimLine();
             // Esc, right-click or the key again cancel (as with the other abilities)
-            if ((kb != null && (kb.escapeKey.wasPressedThisFrame || (kb[hotkey].wasPressedThisFrame && AbilitySelector.IsSelected(this)))) || (mouse != null && mouse.rightButton.wasPressedThisFrame)) { CancelAim(); return; }
+            if ((kb != null && (kb.escapeKey.wasPressedThisFrame || kb[hotkey].wasPressedThisFrame)) || (mouse != null && mouse.rightButton.wasPressedThisFrame)) { CancelAim(); AbilitySelector.ConsumeUse(); return; }
             // a click on the world (not on the HUD) throws there
             if (mouse != null && mouse.leftButton.wasPressedThisFrame && !PointerOverUI()) { CancelAim(); TryThrow(); }
             return;
         }
 
-        if (kb != null && kb[hotkey].wasPressedThisFrame && AbilitySelector.IsSelected(this)) TryThrow();
+        if (kb != null && kb[hotkey].wasPressedThisFrame && AbilitySelector.IsSelected(this) && !AbilitySelector.UseConsumed) { AbilitySelector.ConsumeUse(); TryThrow(); }
     }
 
     void LateUpdate()

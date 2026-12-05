@@ -51,7 +51,7 @@ public class RoomCheckpoint : MonoBehaviour
         if (state != null) state.Capture();
         SunriseClock clock = SunriseClock.Instance;
         sunriseRemaining = clock != null && clock.Running ? clock.Remaining : -1f;
-        if (first) LevelToast.Show("Checkpoint", roomName);
+        if (first) LevelToast.Checkpoint(roomName, v.transform.position);
     }
 
     /// <summary>Called by Level2Director when he gets up here after dying.</summary>

@@ -124,7 +124,7 @@ void OnDestroy()
 
         if (IntroCutscene.Playing || GameState.Paused || controller.IsDead || !uiShown) return;
         Keyboard kb = Keyboard.current;
-        if (kb != null && kb[hotkey].wasPressedThisFrame && AbilitySelector.IsSelected(this)) Activate();
+        if (kb != null && kb[hotkey].wasPressedThisFrame && AbilitySelector.IsSelected(this) && !AbilitySelector.UseConsumed) { AbilitySelector.ConsumeUse(); Activate(); }
     }
 
     /// <summary>Raises the shield (called by the button and the hotkey).</summary>

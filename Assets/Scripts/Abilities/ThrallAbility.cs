@@ -170,7 +170,18 @@ void OnDestroy()
 
         Keyboard kb = Keyboard.current;
         Mouse mouse = Mouse.current;
-        if (kb != null && kb[hotkey].wasPressedThisFrame && AbilitySelector.IsSelected(this)) ToggleAiming();
+        // the use key always cancels this ability while it is choosing a target, whatever is selected
+        if (mode == Mode.Aiming && kb != null && kb[hotkey].wasPressedThisFrame)
+        {
+            CancelAiming();
+            AbilitySelector.ConsumeUse();
+            return;
+        }
+        if (kb != null && kb[hotkey].wasPressedThisFrame && AbilitySelector.IsSelected(this) && !AbilitySelector.UseConsumed)
+        {
+            ToggleAiming();
+            if (mode == Mode.Aiming) AbilitySelector.ConsumeUse();
+        }
         if (mode != Mode.Aiming) return;
 
         if (controller.IsDead || controller.IsBusy) { CancelAiming(); return; }
@@ -908,7 +919,7 @@ void ShowAimVisuals(bool show)
     }
 
     /// <summary>A pool of near-black shadow with a ragged, tendril-like edge, mottled like smoke, and a faint violet glow along its rim.</summary>
-    static Texture2D MakeShadowPoolTexture(int size, float seed, Color glow)
+    internal static Texture2D MakeShadowPoolTexture(int size, float seed, Color glow)
     {
         Texture2D tex = NewTexture(size, size);
         Color32[] px = new Color32[size * size];

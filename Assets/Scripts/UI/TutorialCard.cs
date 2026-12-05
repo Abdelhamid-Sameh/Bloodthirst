@@ -17,7 +17,10 @@ public class TutorialCard : MonoBehaviour
 
     CanvasGroup group;
     RectTransform panel;
-    TMP_Text kicker, title, body;
+    TMP_Text kicker, title;
+    RectTransform list;                                        // one row per point: a blood-drop marker and the text
+    readonly System.Collections.Generic.List<GameObject> rows = new System.Collections.Generic.List<GameObject>();
+    TMP_FontAsset bodyFont;
     Coroutine playing;
 
     public static void Show(string kickerText, string titleText, string[] lines, float hold = -1f)
@@ -25,7 +28,7 @@ public class TutorialCard : MonoBehaviour
         if (instance == null) instance = Build();
         instance.kicker.text = kickerText;
         instance.title.text = titleText;
-        instance.body.text = "• " + string.Join("\n• ", lines);
+        instance.SetLines(lines);
         if (instance.playing != null) instance.StopCoroutine(instance.playing);
         instance.playing = instance.StartCoroutine(instance.Play(hold > 0f ? hold : instance.holdSeconds));
     }
@@ -81,8 +84,8 @@ public class TutorialCard : MonoBehaviour
         bg.color = new Color(0.035f, 0.025f, 0.05f, 0.92f);
         bg.raycastTarget = false;
         var col = p.AddComponent<VerticalLayoutGroup>();
-        col.padding = new RectOffset(26, 26, 18, 18);
-        col.spacing = 6f;
+        col.padding = new RectOffset(44, 44, 30, 26);
+        col.spacing = 12f;
         col.childControlWidth = col.childControlHeight = true;
         col.childForceExpandWidth = col.childForceExpandHeight = false;
         var fit = p.AddComponent<ContentSizeFitter>();
@@ -90,18 +93,65 @@ public class TutorialCard : MonoBehaviour
         fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
         card.kicker = AbilityHUD.Label(p.transform, "", 16f, new Color(0.95f, 0.3f, 0.3f), 6f);
-        card.title = AbilityHUD.Label(p.transform, "", 34f, new Color(0.95f, 0.92f, 0.86f), 2f);
-        card.body = AbilityHUD.Label(p.transform, "", 19f, new Color(1f, 1f, 1f, 0.85f), 0f);
-        card.body.fontStyle = FontStyles.Normal;
-        var plain = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");   // sentences read better in a plain sans than in the title font
-        if (plain != null) card.body.font = plain;
-        card.body.enableWordWrapping = true;
-        card.body.lineSpacing = 12f;
-        var bodyLe = card.body.gameObject.AddComponent<LayoutElement>();
-        bodyLe.preferredWidth = bodyLe.minWidth = 468f;
-        var foot = AbilityHUD.Label(p.transform, "Space / Enter  to continue", 15f, new Color(1f, 0.85f, 0.55f, 0.85f), 1f);
+        card.title = AbilityHUD.Label(p.transform, "", 40f, new Color(0.95f, 0.92f, 0.86f), 2f);
+        // a short blood-red rule under the title
+        var rule = ThrallAbility.NewUI("Rule", p.transform).AddComponent<Image>();
+        rule.color = new Color(0.8f, 0.12f, 0.14f, 0.9f);
+        rule.raycastTarget = false;
+        AbilityHUD.Fixed(rule, 56f, 2f);
+        var gap = ThrallAbility.NewUI("Gap", p.transform).AddComponent<LayoutElement>();
+        gap.preferredHeight = gap.minHeight = 4f;
+
+        // the points, as separate rows with real space between them
+        var listGo = ThrallAbility.NewUI("Points", p.transform);
+        card.list = listGo.GetComponent<RectTransform>();
+        var lv = listGo.AddComponent<VerticalLayoutGroup>();
+        lv.spacing = 20f;
+        lv.childControlWidth = lv.childControlHeight = true;
+        lv.childForceExpandWidth = lv.childForceExpandHeight = false;
+        card.bodyFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");   // sentences read better in a plain sans than in the title font
+        var gap2 = ThrallAbility.NewUI("Gap2", p.transform).AddComponent<LayoutElement>();
+        gap2.preferredHeight = gap2.minHeight = 6f;
+        var foot = AbilityHUD.Label(p.transform, "Space / Enter  to continue", 17f, new Color(1f, 0.85f, 0.55f, 0.85f), 1f);
         foot.alignment = TextAlignmentOptions.Right;
         return card;
+    }
+
+    // one row per point: a small blood drop in the card's red, hanging beside text that wraps under itself
+    void SetLines(string[] lines)
+    {
+        foreach (var r in rows) Destroy(r);
+        rows.Clear();
+        foreach (string line in lines)
+        {
+            var row = ThrallAbility.NewUI("Point", list);
+            var h = row.AddComponent<HorizontalLayoutGroup>();
+            h.spacing = 14f;
+            h.childAlignment = TextAnchor.UpperLeft;
+            h.childControlWidth = h.childControlHeight = true;
+            h.childForceExpandWidth = h.childForceExpandHeight = false;
+
+            var holder = ThrallAbility.NewUI("Marker", row.transform);   // keeps the drop level with the first line of text
+            var hv = holder.AddComponent<VerticalLayoutGroup>();
+            hv.padding = new RectOffset(0, 0, 5, 0);
+            hv.childControlWidth = hv.childControlHeight = true;
+            hv.childForceExpandWidth = hv.childForceExpandHeight = false;
+            var marker = ThrallAbility.NewUI("Drop", holder.transform).AddComponent<Image>();
+            marker.sprite = AbilityHUD.Drop();
+            marker.color = new Color(0.9f, 0.18f, 0.2f);
+            marker.raycastTarget = false;
+            AbilityHUD.Fixed(marker, 12f, 16f);
+
+            var text = AbilityHUD.Label(row.transform, line, 22f, new Color(1f, 1f, 1f, 0.88f), 0f);
+            text.fontStyle = FontStyles.Normal;
+            if (bodyFont != null) text.font = bodyFont;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.lineSpacing = 4f;
+            var le = text.gameObject.AddComponent<LayoutElement>();
+            le.preferredWidth = le.minWidth = 640f;
+            rows.Add(row);
+        }
+        LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
     }
 
     void OnDestroy() { if (instance == this) instance = null; }

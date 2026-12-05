@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
-/// One ability slot instead of one key per ability. R or the mouse wheel picks the next ability, E uses it.
+/// One ability slot instead of one key per ability. R picks the next ability, E uses it (the mouse wheel is the camera's zoom).
 /// The abilities keep their own buttons (icon, cooldown, mana cost) and their own behaviour; this lines the buttons up
 /// in one row at the bottom right, marks the selected one, dims the others, and lets only the selected ability answer E
 /// (each ability asks IsSelected before reacting to its key). Added to the vampire by ThrallAbilityInstaller.
@@ -37,6 +37,11 @@ public class AbilitySelector : MonoBehaviour
     /// <summary>True if this ability is the selected one (or no selector exists): only then does it answer its key.</summary>
     public static bool IsSelected(MonoBehaviour ability) => Instance == null || Instance.Current == ability;
 
+    // One press of the use key does one thing: once an ability has used it (to cancel, say), no other ability reacts to it this frame.
+    static int consumedFrame = -1;
+    public static void ConsumeUse() => consumedFrame = Time.frameCount;
+    public static bool UseConsumed => consumedFrame == Time.frameCount;
+
     public MonoBehaviour Current => selected >= 0 && selected < slots.Count ? slots[selected].ability : null;
 
     void Awake()
@@ -54,7 +59,8 @@ public class AbilitySelector : MonoBehaviour
 
     void Update()
     {
-        if (Time.unscaledTime >= nextScan) { nextScan = Time.unscaledTime + 0.25f; Scan(); }
+        // never re-pick while an ability is choosing a target: the one aiming must stay selected so its key can cancel it
+        if (Time.unscaledTime >= nextScan && (controller == null || !controller.AbilityAiming)) { nextScan = Time.unscaledTime + 0.25f; Scan(); }
         if (slots.Count == 0) { hintGroup.alpha = 0f; return; }
 
         bool canSwitch = !GameState.Paused && !IntroCutscene.Playing && controller != null && !controller.AbilityAiming && !controller.IsDead;
@@ -62,10 +68,7 @@ public class AbilitySelector : MonoBehaviour
         Mouse mouse = Mouse.current;
         if (canSwitch)
         {
-            float wheel = mouse != null ? mouse.scroll.ReadValue().y : 0f;
             if (kb != null && kb[nextKey].wasPressedThisFrame) Step(1);
-            else if (wheel > 0.01f) Step(-1);
-            else if (wheel < -0.01f) Step(1);
         }
         Layout();
     }
@@ -160,7 +163,7 @@ public class AbilitySelector : MonoBehaviour
         frameImage.color = new Color(highlight.r, highlight.g, highlight.b, pulse);
     }
 
-    // the gold frame around the selected button, and the "R / wheel switch · E use" line above the row
+    // the gold frame around the selected button, and the "R switch · E use" line above the row
     void BuildHint()
     {
         var root = new GameObject("AbilitySelectorUI");
@@ -196,7 +199,7 @@ public class AbilitySelector : MonoBehaviour
         nameText = AbilityHUD.Label(line.transform, "", 26f, highlight, 2f);
         AbilityHUD.Label(line.transform, "   ", 22f, Color.white, 0f);
         AbilityHUD.KeyCap(line.transform, AbilityHUD.KeyLabel(nextKey));
-        AbilityHUD.Label(line.transform, "/ wheel  switch", 20f, new Color(1f, 1f, 1f, 0.8f), 0f);
+        AbilityHUD.Label(line.transform, "switch", 20f, new Color(1f, 1f, 1f, 0.8f), 0f);
         AbilityHUD.Label(line.transform, "  ", 22f, Color.white, 0f);
         AbilityHUD.KeyCap(line.transform, AbilityHUD.KeyLabel(useKey));
         AbilityHUD.Label(line.transform, "use", 20f, new Color(1f, 1f, 1f, 0.8f), 0f);

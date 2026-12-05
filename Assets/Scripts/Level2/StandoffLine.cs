@@ -47,6 +47,13 @@ public class StandoffLine : MonoBehaviour
     {
         spoke = true;
         yield return new WaitForSeconds(megaphoneDelay);
+        // Room 4's news report plays first: the megaphone shouts the moment the picture comes back (Ali)
+        if (StreetBroadcast.Playing)
+        {
+            while (StreetBroadcast.Playing) yield return null;
+            yield return new WaitForSeconds(0.5f);
+        }
+
         if (megaphoneLine == null) yield break;
         var src = new GameObject("Megaphone").AddComponent<AudioSource>();
         src.transform.position = megaphoneAt != null ? megaphoneAt.position : transform.position;
