@@ -137,7 +137,7 @@ public class ArrestSequence : MonoBehaviour
             while ((w -= Time.deltaTime) > 0f) { foreach (var agent in ring) UpdateOfficer(agent); yield return null; }
         }
         // The last dart is lethal: the regular death plays every time (Collapse alone could be swallowed by the busy state).
-        vampire.debugKeys = false;   // no "R: rise again" over the end card
+        vampire.canRiseAgain = false;   // no "R: rise again" after the last dart
         var blood = vampire.GetComponent<VampireBlood>();
         if (blood != null) blood.TakeLethalDamage(); else vampire.Die();
         if (stinger != null) sfx.PlayOneShot(stinger, 0.9f);

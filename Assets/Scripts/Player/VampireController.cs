@@ -110,9 +110,10 @@ public class VampireController : MonoBehaviour
     public Cloth capeCloth;
     public Vector3 jumpWindForce = new Vector3(0f, 5f, -2f);
 
-    [Header("Debug")]
-    [Tooltip("K kills the vampire and R makes him rise again from his last coffin.")]
-    public bool debugKeys = true;
+    [Header("Death")]
+    [Tooltip("After death, R makes him rise again from his last checkpoint (the arrest turns this off).")]
+    [UnityEngine.Serialization.FormerlySerializedAs("debugKeys")]
+    public bool canRiseAgain = true;
 
     [Header("Events - hook health, UI and sound here")]
     [Tooltip("Fires when a bite finishes. The argument is the victim.")]
@@ -201,6 +202,7 @@ public class VampireController : MonoBehaviour
 
     void Start()
     {
+        StartCoroutine(WarmCape());
         if (!startInCoffin) return;
         CoffinCheckpoint coffin = startCoffin != null ? startCoffin : FindNearestCoffin(transform.position, 8f);
         if (coffin == null) return;
@@ -246,13 +248,7 @@ public class VampireController : MonoBehaviour
             UpdateGravity(false);
             biteTarget = null;
             CoffinInReach = null;
-            if (debugKeys && kb.rKey.wasPressedThisFrame) Respawn();   // R: rise again at the last checkpoint (alive, R switches abilities)
-            return;
-        }
-
-        if (debugKeys && kb.kKey.wasPressedThisFrame)
-        {
-            Die();
+            if (canRiseAgain && kb.rKey.wasPressedThisFrame) Respawn();   // R: rise again at the last checkpoint (alive, R switches abilities)
             return;
         }
 
@@ -928,9 +924,31 @@ if (!flinchOnHit) return; // being stun-locked by every bullet made fights unwin
         ResetCape();
     }
 
+    // The first time a Cloth is switched on, Unity builds its simulation: about 0.3 s for this cape, a visible freeze
+    // when he climbs out of the coffin. So it is built here, at level start while the screen is still black, then put back.
+    bool warmingCape, capeVisibilitySet;
+    IEnumerator WarmCape()
+    {
+        if (capeCloth == null) yield break;
+        yield return null;                       // let the start-up (lying down in the coffin) switch it off first
+        if (capeCloth.enabled) yield break;      // simulating already: built
+        var r = capeCloth.GetComponent<Renderer>();
+        bool rendererWas = r != null && r.enabled;
+        warmingCape = true;
+        capeVisibilitySet = false;
+        capeCloth.enabled = true;
+        if (r != null) r.enabled = true;
+        yield return null;
+        yield return null;
+        if (warmingCape) capeCloth.enabled = false;                          // nobody switched it on for real meanwhile
+        if (r != null && !capeVisibilitySet) r.enabled = rendererWas;
+        warmingCape = false;
+    }
+
     // Lying down, the simulated cape sags through the coffin; unsimulated it simply follows the body.
     void SetCapeSimulated(bool on)
     {
+        warmingCape = false;
         if (capeCloth == null) return;
         capeCloth.enabled = on;
         if (on) { capeReadyFrame = Time.frameCount + 1; ResetCape(); }
@@ -938,6 +956,7 @@ if (!flinchOnHit) return; // being stun-locked by every bullet made fights unwin
 
     void SetCapeVisible(bool visible)
     {
+        capeVisibilitySet = true;
         if (capeCloth != null && capeCloth.TryGetComponent(out Renderer r)) r.enabled = visible;
         if (visible) capeReadyFrame = Time.frameCount + 1;
     }

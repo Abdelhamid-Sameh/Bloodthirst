@@ -15086,7 +15086,7 @@ MonoBehaviour:
   endCard: {fileID: 1911744615}
   statsText: {fileID: 1127743625}
   nextScene: Level2_Station
-  endCardHold: 5
+  blackHold: 1.2
   siren: {fileID: 8300000, guid: 5b066a6c746f08f47b878a7caa514e51, type: 3}
   dart: {fileID: 8300000, guid: 3fabb4e06a42b3040a4903459159912e, type: 3}
   stinger: {fileID: 8300000, guid: a2a895f29dab13c449a87834d7f3c9d1, type: 3}
@@ -25466,7 +25466,7 @@ MonoBehaviour:
   vanishEffect: {fileID: 8530009525279055383, guid: bbbce697b663ea247a3c5e92024a7a17, type: 3}
   capeCloth: {fileID: 1528835727}
   jumpWindForce: {x: 0, y: 5, z: -2}
-  debugKeys: 1
+  canRiseAgain: 1
   onBite:
     m_PersistentCalls:
       m_Calls: []
@@ -35792,9 +35792,21 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: -0.0000012895597
       objectReference: {fileID: 0}
+    - target: {fileID: 380049465481563818, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 386338334082080153, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalPosition.z
       value: 9.780002
+      objectReference: {fileID: 0}
+    - target: {fileID: 564019345919325564, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 753118114336840027, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 753879621423014425, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Type
@@ -35816,9 +35828,17 @@ PrefabInstance:
       propertyPath: m_Shadows.m_NearPlane
       value: 0.15
       objectReference: {fileID: 0}
+    - target: {fileID: 757881866173380476, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 857433826762409181, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalPosition.z
       value: -11.001871
+      objectReference: {fileID: 0}
+    - target: {fileID: 861358011608881102, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 862818157750728121, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -35856,6 +35876,10 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 8.685977
       objectReference: {fileID: 0}
+    - target: {fileID: 960939625473287653, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 984039475643215629, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Type
       value: 0
@@ -35875,6 +35899,10 @@ PrefabInstance:
     - target: {fileID: 984039475643215629, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Shadows.m_NearPlane
       value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 1045194311564654214, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1101905423225201230, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -35904,6 +35932,10 @@ PrefabInstance:
       propertyPath: m_Shadows.m_NearPlane
       value: 0.15
       objectReference: {fileID: 0}
+    - target: {fileID: 1305612011161156261, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1377261957175494374, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Type
       value: 0
@@ -35923,6 +35955,14 @@ PrefabInstance:
     - target: {fileID: 1377261957175494374, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Shadows.m_NearPlane
       value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 1383948364462806827, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1398160057860869938, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1653854723031458853, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Type
@@ -35964,6 +36004,14 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: -0.0000012895596
       objectReference: {fileID: 0}
+    - target: {fileID: 1883119502483694162, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1898478884405788250, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1982756983584464935, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalPosition.z
       value: -5
@@ -35984,6 +36032,18 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: -0.44721362
       objectReference: {fileID: 0}
+    - target: {fileID: 2343428044190778116, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363280268613800208, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2374216521474244421, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2405366856532986254, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0
@@ -35995,6 +36055,10 @@ PrefabInstance:
     - target: {fileID: 2405366856532986254, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalRotation.z
       value: -0.44721362
+      objectReference: {fileID: 0}
+    - target: {fileID: 2438903293067414623, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2474529384867720611, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -36056,6 +36120,10 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: 0.0000012566835
       objectReference: {fileID: 0}
+    - target: {fileID: 2507068492235633991, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2537057829903256647, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Type
       value: 0
@@ -36075,6 +36143,10 @@ PrefabInstance:
     - target: {fileID: 2537057829903256647, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Shadows.m_NearPlane
       value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 2561862529930551628, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2598198552403427201, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -36124,6 +36196,18 @@ PrefabInstance:
       propertyPath: m_Shadows.m_NearPlane
       value: 0.15
       objectReference: {fileID: 0}
+    - target: {fileID: 2821027730741167225, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2949087359718419842, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3025176924919892601, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3094798682846352549, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalRotation.w
       value: -0.89442647
@@ -36140,6 +36224,10 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: 0.0000012762316
       objectReference: {fileID: 0}
+    - target: {fileID: 3099705806862946513, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3133913868729402117, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Type
       value: 0
@@ -36155,6 +36243,10 @@ PrefabInstance:
     - target: {fileID: 3133913868729402117, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Shadows.m_NearPlane
       value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 3178535809261460914, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3207146367260821729, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -36216,6 +36308,14 @@ PrefabInstance:
       propertyPath: m_Shadows.m_NearPlane
       value: 0.15
       objectReference: {fileID: 0}
+    - target: {fileID: 3442844966019096411, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3442893511654065038, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3474749933844453767, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0
@@ -36247,6 +36347,10 @@ PrefabInstance:
     - target: {fileID: 3493491432273539783, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalPosition.z
       value: 9.12008
+      objectReference: {fileID: 0}
+    - target: {fileID: 3548713186536768812, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3581543659827851005, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Intensity
@@ -36311,6 +36415,14 @@ PrefabInstance:
     - target: {fileID: 3670054151876115551, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Shadows.m_NearPlane
       value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 3675599385925981385, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3675724095770310609, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3687455380816439143, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Type
@@ -36404,6 +36516,18 @@ PrefabInstance:
       propertyPath: lidCloseClip
       value: 
       objectReference: {fileID: 8300000, guid: d45825ebccaff154fbcdea5dfc782b04, type: 3}
+    - target: {fileID: 4016460270650399030, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4044230285479303194, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4106419627759915112, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4475966892656518618, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0.89442647
@@ -36427,6 +36551,10 @@ PrefabInstance:
     - target: {fileID: 4501335894389331230, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalPosition.z
       value: -5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4528545915117189655, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4566640524747622242, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -36456,6 +36584,10 @@ PrefabInstance:
       propertyPath: m_LocalRotation.x
       value: 0.44721362
       objectReference: {fileID: 0}
+    - target: {fileID: 5199211760542231500, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5254548576211046120, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: lidOpenClip
       value: 
@@ -36483,6 +36615,14 @@ PrefabInstance:
     - target: {fileID: 5273071740746821747, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Shadows.m_NearPlane
       value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 5293461364136614158, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5409826425524752000, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5428561486120918826, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: lidOpenClip
@@ -36556,6 +36696,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Level1_Street
       objectReference: {fileID: 0}
+    - target: {fileID: 5571203455143472894, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5625571170500646342, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5904932401066637399, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Type
       value: 0
@@ -36628,6 +36776,18 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 9.183924
       objectReference: {fileID: 0}
+    - target: {fileID: 6470424810148529757, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6496398187498470966, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6502376167222988348, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6621076500838440615, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalPosition.z
       value: -5
@@ -36651,6 +36811,10 @@ PrefabInstance:
     - target: {fileID: 6662486949577247062, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalPosition.z
       value: -8.08
+      objectReference: {fileID: 0}
+    - target: {fileID: 6672986602128959548, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6675095030800306397, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -36712,6 +36876,18 @@ PrefabInstance:
       propertyPath: m_Shadows.m_NearPlane
       value: 0.15
       objectReference: {fileID: 0}
+    - target: {fileID: 6893615992293683349, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6924003626377269432, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7006195317053648519, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7098802084142381245, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Type
       value: 0
@@ -36731,6 +36907,10 @@ PrefabInstance:
     - target: {fileID: 7098802084142381245, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Shadows.m_NearPlane
       value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 7102348277021375382, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7115060045068116651, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Type
@@ -36780,9 +36960,25 @@ PrefabInstance:
       propertyPath: m_Name
       value: StreetLamp_-112_5_Faulty
       objectReference: {fileID: 0}
+    - target: {fileID: 7368637486417795492, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7463044443289215227, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Intensity
       value: 170
+      objectReference: {fileID: 0}
+    - target: {fileID: 7500302401414760544, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7589128444994278496, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7620020752495088067, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7674031914507665281, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -36800,6 +36996,10 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: 0.0000012762316
       objectReference: {fileID: 0}
+    - target: {fileID: 7690731237992072354, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7777903818839386145, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Type
       value: 0
@@ -36815,6 +37015,10 @@ PrefabInstance:
     - target: {fileID: 7777903818839386145, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Shadows.m_NearPlane
       value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 7868905559575308961, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7927091649355336066, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Type
@@ -36835,6 +37039,18 @@ PrefabInstance:
     - target: {fileID: 7927091649355336066, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Shadows.m_NearPlane
       value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 7978968496863597604, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7981056443431882880, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8002835073135452934, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8038264345796566562, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -36987,6 +37203,10 @@ PrefabInstance:
     - target: {fileID: 9066857043531486365, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
       propertyPath: m_Shadows.m_NearPlane
       value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 9176122988915721930, guid: 11d9764eded6f284fbea19276d81999d, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

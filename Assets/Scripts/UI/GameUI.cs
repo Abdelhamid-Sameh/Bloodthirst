@@ -72,7 +72,7 @@ public class GameUI : MonoBehaviour
         {
             if (vampire.IsDead)
             {
-                if (vampire.debugKeys) { key = "R"; label = "Rise again"; }
+                if (vampire.canRiseAgain) { key = "R"; label = "Rise again"; }
             }
             else if (!vampire.IsBusy && !vampire.AbilityAiming)   // the ability prompt takes over while aiming
             {

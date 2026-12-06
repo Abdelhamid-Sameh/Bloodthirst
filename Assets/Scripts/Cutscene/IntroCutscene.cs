@@ -201,7 +201,11 @@ public class IntroCutscene : MonoBehaviour
         screenMat.SetTexture("_BaseMap", glitch ? staticTex : screenFeed);
 
         if (tvLight != null)
-            tvLight.intensity = tvLightBase * (glitch ? Random.Range(0.6f, 1.6f) : 0.8f + 0.35f * Mathf.PerlinNoise(Time.time * 3f, 0.3f));
+        {
+            // a gentle, smooth flicker: big random jumps made the glow pool swell and shrink every frame
+            float target = glitch ? 0.8f + 0.4f * Mathf.PerlinNoise(Time.time * 10f, 0.7f) : 0.93f + 0.1f * Mathf.PerlinNoise(Time.time * 1.2f, 0.3f);
+            tvLight.intensity = Mathf.Lerp(tvLight.intensity, tvLightBase * target, 1f - Mathf.Exp(-Time.deltaTime * 8f));
+        }
 
         if (ticker != null)
         {
@@ -214,6 +218,14 @@ public class IntroCutscene : MonoBehaviour
 
     IEnumerator Run()
     {
+        // Stay black for a moment: the first frames of the level compile shaders and build the cape's cloth, and
+        // fading in over them made the opening stutter. The gameplay camera renders the street once meanwhile
+        // (behind the black), so the street's shaders are ready when the game starts.
+        if (gameplayCamera != null) gameplayCamera.enabled = true;
+        for (int i = 0; i < 20; i++) yield return null;
+        if (gameplayCamera != null) gameplayCamera.enabled = false;
+        yield return new WaitForSecondsRealtime(0.5f);
+
         // ---- Shot 1: the TV report -------------------------------------------------
         Glitch(0.5f, 0.2f);                                  // the TV flickers on
         StartCoroutine(Fade(black, 0f, 1.5f));

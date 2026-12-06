@@ -9,8 +9,6 @@ using UnityEngine.UI;
 /// Knows the current stage, gets him up at the last RoomCheckpoint after he dies, and moves him between areas with a fade.
 /// Listen to onStageChanged to start your part; call Advance to move on; call BossDefeated when the armored officer falls.
 /// Blood does not drain in Level 2 (VampireBlood drain is 0 in this scene: the police serum). Damage and bites still count.
-/// Debug (vampire's debugKeys on): F5..F10 jump to each checkpoint in order, F11 = the boss is beaten,
-/// F3 = the credits alone, F12 = the ending (castle gate, news report, credits).
 /// </summary>
 public class Level2Director : MonoBehaviour
 {
@@ -25,10 +23,8 @@ public class Level2Director : MonoBehaviour
     public float startMana = 0f;
     [Tooltip("Seconds after dying before he gets up at the last checkpoint.")]
     public float respawnDelay = 3f;
-    [Tooltip("The checkpoints in level order (debug keys jump to them).")]
+    [Tooltip("The checkpoints in level order (the first one is reached at the start).")]
     public RoomCheckpoint[] checkpoints = new RoomCheckpoint[0];
-    [Tooltip("Debug key F12: inside the castle gate, then the ending plays.")]
-    public Vector3 debugCastle = new Vector3(-345f, 0.1f, 300f);
 
     /// <summary>How close the camera sits and how eagerly it hides things that block the view.</summary>
     [System.Serializable]
@@ -180,25 +176,6 @@ public class Level2Director : MonoBehaviour
         body.enabled = true;
         var cam = FindFirstObjectByType<IsometricCamera>();
         if (cam != null) cam.SnapToTarget();
-    }
-
-    // ------------------------------------------------------------------ debug
-
-    void Update()
-    {
-        Keyboard kb = Keyboard.current;
-        if (kb == null || vampire == null || !vampire.debugKeys || GameState.Paused || vampire.IsBusy || vampire.IsDead) return;
-        Key[] keys = { Key.F5, Key.F6, Key.F7, Key.F8, Key.F9, Key.F10 };
-        for (int i = 0; i < keys.Length && i < checkpoints.Length; i++)
-        {
-            if (!kb[keys[i]].wasPressedThisFrame || checkpoints[i] == null) continue;
-            Place(checkpoints[i]);
-            checkpoints[i].Reach();
-            SetStage(checkpoints[i].stage);
-        }
-        if (kb.f11Key.wasPressedThisFrame) BossDefeated();
-        if (kb.f3Key.wasPressedThisFrame) { var ending = FindFirstObjectByType<CastleEnding>(); if (ending != null) ending.ShowCredits(); }
-        if (kb.f12Key.wasPressedThisFrame) { PlaceAt(debugCastle, Quaternion.Euler(0f, 270f, 0f)); Advance(Stage.Ending); }
     }
 
     void BuildFade()

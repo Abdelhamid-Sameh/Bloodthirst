@@ -213,6 +213,7 @@ public class MainMenu : MonoBehaviour
         Vector3 lidFrom = coffinLid != null ? coffinLid.localPosition : Vector3.zero;
         Quaternion lidRotFrom = coffinLid != null ? coffinLid.localRotation : Quaternion.identity;
         float glowFrom = coffinGlow != null ? coffinGlow.intensity : 0f;
+        Application.backgroundLoadingPriority = ThreadPriority.Low;   // the level loads gently behind the coffin animation, so it stays smooth
         AsyncOperation load = SceneManager.LoadSceneAsync(levelScene);
         if (load != null) load.allowSceneActivation = false;
 
@@ -234,6 +235,7 @@ public class MainMenu : MonoBehaviour
         fader.alpha = 1f;
         if (load != null)
         {
+            Application.backgroundLoadingPriority = ThreadPriority.High;   // the screen is black now: finish as fast as possible
             while (load.progress < 0.9f) yield return null;
             load.allowSceneActivation = true;
         }

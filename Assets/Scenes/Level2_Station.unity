@@ -44897,17 +44897,6 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 461228804}
   m_SourcePrefab: {fileID: 100100000, guid: 7420deaaaf614ff44b30546e67bd15ca, type: 3}
---- !u!114 &461228798 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 285065117200744972, guid: 7420deaaaf614ff44b30546e67bd15ca, type: 3}
-  m_PrefabInstance: {fileID: 461228797}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 461228801}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 916575dd6652ecc4bb84678f65739349, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossBodyAnimation
 --- !u!4 &461228799 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4765731202829819843, guid: 7420deaaaf614ff44b30546e67bd15ca, type: 3}
@@ -95549,56 +95538,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 989039795}
   m_CullTransparentMesh: 1
---- !u!1 &989715109
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 989715111}
-  - component: {fileID: 989715110}
-  m_Layer: 0
-  m_Name: Room2_AnimTest
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!114 &989715110
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 989715109}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0609fb383c0a3e44b8542083655576ba, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Room2AnimationTester
-  throwAnimation: {fileID: 1528835740}
-  squadDoor: {fileID: 0}
-  officerPrefabs:
-  - {fileID: 2262150760568794172, guid: 685e11f393019b343aa860033d26db82, type: 3}
-  - {fileID: 1095300194213873995, guid: 703d216d66325fd40af6a29dbf33c731, type: 3}
-  burstSeconds: 3
---- !u!4 &989715111
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 989715109}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &990340961
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -175075,52 +175014,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3280931880533412979, guid: 7c2eadc79a17b32469e1344c1c56dae3, type: 3}
   m_PrefabInstance: {fileID: 1672813922}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1673876173
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1673876175}
-  - component: {fileID: 1673876174}
-  m_Layer: 0
-  m_Name: Boss_AnimTest
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!114 &1673876174
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1673876173}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90328cc7abfec1b4b8765b84a7aa5694, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossAnimationTester
-  boss: {fileID: 461228798}
-  walkSpeed: 1.4
---- !u!4 &1673876175
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1673876173}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1674265509
 GameObject:
   m_ObjectHideFlags: 0
@@ -225395,9 +225288,7 @@ SceneRoots:
   - {fileID: 1921830767}
   - {fileID: 1370849289}
   - {fileID: 153967908}
-  - {fileID: 989715111}
   - {fileID: 461228797}
-  - {fileID: 1673876175}
   - {fileID: 940850771}
   - {fileID: 77325853}
   - {fileID: 352205412}
