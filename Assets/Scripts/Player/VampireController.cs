@@ -936,6 +936,7 @@ if (!flinchOnHit) return; // being stun-locked by every bullet made fights unwin
         bool rendererWas = r != null && r.enabled;
         warmingCape = true;
         capeVisibilitySet = false;
+        capeReadyFrame = Time.frameCount + 1;   // no motion reset in the frame it comes on (that crashes the built player)
         capeCloth.enabled = true;
         if (r != null) r.enabled = true;
         yield return null;
@@ -967,6 +968,9 @@ if (!flinchOnHit) return; // being stun-locked by every bullet made fights unwin
     int capeReadyFrame;
 
     void ResetCape() { if (capeCloth != null) capeResetPending = true; }
+
+    /// <summary>For abilities that move or hide him: clears the cape's motion safely, a frame after anything was switched back on.</summary>
+    public void RequestCapeReset() { capeReadyFrame = Mathf.Max(capeReadyFrame, Time.frameCount + 1); ResetCape(); }
 
     void ApplyCapeReset()
     {

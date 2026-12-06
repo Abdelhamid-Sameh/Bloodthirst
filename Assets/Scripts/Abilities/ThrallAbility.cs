@@ -478,7 +478,7 @@ void UpdateAiming(Mouse mouse)
         body.enabled = false;
         transform.position = position;
         body.enabled = wasEnabled;
-        if (controller.capeCloth != null) controller.capeCloth.ClearTransformMotion();
+        controller.RequestCapeReset();   // deferred: an immediate ClearTransformMotion crashes the built player
     }
 
     void SetVisible(bool visible)
@@ -487,7 +487,7 @@ void UpdateAiming(Mouse mouse)
         {
             foreach (Renderer r in hiddenRenderers) if (r != null) r.enabled = true;
             hiddenRenderers.Clear();
-            if (controller.capeCloth != null) controller.capeCloth.ClearTransformMotion();
+            controller.RequestCapeReset();   // never in the frame the renderers come back on: that crashes the built player
         }
         else
         {
