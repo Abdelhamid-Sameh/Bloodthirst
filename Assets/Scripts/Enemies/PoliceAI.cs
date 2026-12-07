@@ -341,6 +341,9 @@ public class PoliceAI : MonoBehaviour
 
     // ------------------------------------------------------------ reacting to the vampire
 
+    /// <summary>Level 2's watch officer while the vampire is still locked in his cell: no bite or blow reaches him through the bars, only Blood Leap.</summary>
+    public bool VampireBehindBars => bloodLeapTarget && VampireInHoldFireZone();
+
     /// <summary>True while the vampire stands inside holdFireWhileVampireInside (e.g. his cell).</summary>
     public bool VampireInHoldFireZone()
     {

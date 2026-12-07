@@ -140,7 +140,7 @@ public class BossCombat : MonoBehaviour
             howToShown = true;
             TutorialCard.Show("BOSS", "Get behind him", new[] {
                 "His armour stops blows from the front: hit him from <b>behind</b>, or use the <b>Bat Fang</b>. Out of his sight, he loses you.",
-                "Once the armour breaks he is open, but only for a while. When he collapses, <b>F</b> bites him.",
+                "Once the armour breaks every blow lands. When he collapses, <b>F</b> bites him, but the bite wakes his armour.",
                 "Cover stops his shotgun. <b>Red barrels</b> explode next to him." });
         }
     }

@@ -102,7 +102,7 @@ public class ThrallAbility : MonoBehaviour
     protected virtual Color DustColor => new Color(0.18f, 0.05f, 0.30f, 0.85f);
     protected virtual bool TargetsOfficers => true;
     /// <summary>Whether this officer can be picked (Shadow Bite: every officer; Blood Leap: only officers flagged bloodLeapTarget).</summary>
-    protected virtual bool CanTargetOfficer(PoliceAI officer) => TargetsOfficers;
+    protected virtual bool CanTargetOfficer(PoliceAI officer) => TargetsOfficers && !officer.VampireBehindBars;   // not through the cell bars (Blood Leap overrides this)
     protected virtual bool AtCapacity => ActiveThralls >= maxThralls;
     protected virtual string CountLabel => ActiveThralls + "/" + maxThralls;
     protected VampireController Controller => controller;

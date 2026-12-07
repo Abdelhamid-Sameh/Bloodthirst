@@ -503,9 +503,9 @@ public class MainMenu : MonoBehaviour
             new[] { "F", "/", "Left click", "|Bite a victim within reach" },
             new[] { "F", "|Use a lever or a note, rest in a coffin" },
             new[] { "Q", "/", "Right click", "|Attack: lunge and strike" },
-            new[] { "R", "|Switch ability" },
+            new[] { "R", "/", "Wheel", "|Switch ability" },
             new[] { "E", "|Use the selected ability" },
-            new[] { "H", "|Show / hide the controls" },
+            new[] { "R", "|Rise again after death" },
             new[] { "Esc", "/", "P", "|Pause" },
         };
         for (int i = 0; i < rows.Length; i++)

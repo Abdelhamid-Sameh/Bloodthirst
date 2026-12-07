@@ -452,6 +452,8 @@ public class VampireController : MonoBehaviour
             if (human.CanBeBitten && InBiteReach(human.transform, ref bestDistance)) best = new BiteTarget(human);
         foreach (PoliceAI officer in FindObjectsByType<PoliceAI>(FindObjectsSortMode.None))
         {
+            // Locked in his cell (Level 2) he cannot bite through the bars: the watch officer is reached only by Blood Leap.
+            if (officer.VampireBehindBars) continue;
             if (officer.CanBeBitten && InBiteReach(officer.transform, ref bestDistance)) best = new BiteTarget(officer);
             else if (officer.CanBeHit && !officer.IsWeakEnoughToBite)
             {
@@ -624,7 +626,7 @@ void DealAttackDamage()
         if (sfx != null) sfx.PlaySwing();
         foreach (PoliceAI officer in FindObjectsByType<PoliceAI>(FindObjectsSortMode.None))
         {
-            if (!officer.CanBeHit || !InSwing(officer.transform)) continue;
+            if (!officer.CanBeHit || officer.VampireBehindBars || !InSwing(officer.transform)) continue;   // no blows through the cell bars
             officer.TakeHit(attackDamage, transform);
             onHit.Invoke(officer.gameObject);
         }
@@ -684,7 +686,7 @@ Component FindFightTarget(Vector3 aimDir)
         Component best = null;
         float bestDist = attackSeekRange;
         foreach (PoliceAI officer in FindObjectsByType<PoliceAI>(FindObjectsSortMode.None))
-            if (officer.CanBeHit) ConsiderTarget(officer, aimDir, ref best, ref bestDist);
+            if (officer.CanBeHit && !officer.VampireBehindBars) ConsiderTarget(officer, aimDir, ref best, ref bestDist);
         foreach (HumanAI human in FindObjectsByType<HumanAI>(FindObjectsSortMode.None))
             if (human.CanBeHit) ConsiderTarget(human, aimDir, ref best, ref bestDist);
         foreach (BossCombat boss in BossCombat.All)
